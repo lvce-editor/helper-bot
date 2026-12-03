@@ -94,6 +94,11 @@ const equal = (left: readonly string[], right: readonly string[]): boolean => {
   return JSON.stringify([...left].sort()) === JSON.stringify([...right].sort())
 }
 
+const legacyMacOSCheckNames = [
+  ['macos-15', 'macos-14'],
+  ['macos-26', 'macos-15'],
+] as const
+
 // Fail closed for workflows whose intended jobs cannot be enumerated statically.
 export const getWorkflowChecks = (text: string): readonly string[] => {
   const workflow = parse(text, { maxAliasCount: 0 })
@@ -112,7 +117,9 @@ export const getWorkflowChecks = (text: string): readonly string[] => {
     if (job.if !== undefined || job.uses !== undefined) {
       throw new Error('Conditional, reusable or renamed jobs require a trusted policy update')
     }
-    const macOSNameMapping = job.name === `${id} (\${{ matrix.os == 'macos-15' && 'macos-14' || matrix.os }})`
+    const macOSNameMapping = legacyMacOSCheckNames.find(
+      ([runner, checkName]) => job.name === `${id} (\${{ matrix.os == '${runner}' && '${checkName}' || matrix.os }})`,
+    )
     if (job.name !== undefined && (!macOSNameMapping || !job.strategy)) {
       throw new Error('Conditional, reusable or renamed jobs require a trusted policy update')
     }
@@ -132,7 +139,7 @@ export const getWorkflowChecks = (text: string): readonly string[] => {
     }
     checks.push(
       ...matrix.os.map((os: string) => {
-        const checkOs = macOSNameMapping && os === 'macos-15' ? 'macos-14' : os
+        const checkOs = os === macOSNameMapping?.[0] ? macOSNameMapping[1] : os
         return `${id} (${checkOs})`
       }),
     )

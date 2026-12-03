@@ -102,12 +102,15 @@ test('requires static complete matrices and rejects conditional jobs', () => {
   expect(() => getWorkflowChecks('on: pull_request\njobs:\n  test:\n    strategy:\n      matrix: ${{ fromJSON(needs.setup.outputs.matrix) }}\n')).toThrow()
 })
 
-test('supports the process-explorer macOS check name while preserving every matrix entry', () => {
-  const processExplorerWorkflow = `on: pull_request\njobs:\n  pr:\n    name: pr (\u0024{{ matrix.os == 'macos-15' && 'macos-14' || matrix.os }})\n    strategy:\n      matrix:\n        os: [ubuntu-22.04, macos-15, windows-2022]\n`
-  expect(getWorkflowChecks(processExplorerWorkflow)).toEqual(['pr (ubuntu-22.04)', 'pr (macos-14)', 'pr (windows-2022)'])
-  expect(() => getWorkflowChecks(processExplorerWorkflow.replace('macos-14', 'macos-latest'))).toThrow()
-  expect(() => getWorkflowChecks(processExplorerWorkflow.replace('windows-2022', 'macos-14'))).toThrow()
-  expect(() => getWorkflowChecks(processExplorerWorkflow.replace('    strategy:', '    if: false\n    strategy:'))).toThrow()
+test.each([
+  ['ubuntu-22.04', 'macos-15', 'macos-14', 'windows-2022'],
+  ['ubuntu-26.04', 'macos-26', 'macos-15', 'windows-2025'],
+])('supports legacy macOS check names in the %s, %s, %s, %s matrix', (ubuntu, runner, checkName, windows) => {
+  const namedWorkflow = `on: pull_request\njobs:\n  pr:\n    name: pr (\u0024{{ matrix.os == '${runner}' && '${checkName}' || matrix.os }})\n    strategy:\n      matrix:\n        os: [${ubuntu}, ${runner}, ${windows}]\n`
+  expect(getWorkflowChecks(namedWorkflow)).toEqual([`pr (${ubuntu})`, `pr (${checkName})`, `pr (${windows})`])
+  expect(() => getWorkflowChecks(namedWorkflow.replace(`&& '${checkName}'`, "&& 'macos-latest'"))).toThrow()
+  expect(() => getWorkflowChecks(namedWorkflow.replace(windows, checkName))).toThrow()
+  expect(() => getWorkflowChecks(namedWorkflow.replace('    strategy:', '    if: false\n    strategy:'))).toThrow()
 })
 
 test('validates the complete matrix against the exact head and main revision', async () => {
