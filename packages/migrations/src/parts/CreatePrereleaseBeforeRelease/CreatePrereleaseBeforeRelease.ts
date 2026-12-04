@@ -43,7 +43,7 @@ const findDraftInsertionInStep = (
       const sectionIndentation = `${indentation}  `
       const endIndex = getIndentedSectionEnd(lines, j + 1, sectionIndentation)
       const withLines = lines.slice(j + 1, endIndex)
-      if (withLines.some((entry) => entry.trim().startsWith('draft:'))) {
+      if (withLines.some((entry) => entry.trimStart().startsWith('draft:'))) {
         return { hasDraft: true, indentation, insertIndex: -1 }
       }
       return {
@@ -81,7 +81,7 @@ const findLastJobStep = (lines: readonly string[]): undefined | { lastStepIndex:
         lastJobIndex = i
       }
     }
-    if (lastJobIndex > 0 && i > lastJobIndex && trimmed === 'steps:') {
+    if (trimmed === 'steps:' && lastJobIndex > 0 && i > lastJobIndex) {
       stepsIndentation = line.slice(0, line.indexOf('steps:'))
     }
     if (stepsIndentation && line.startsWith(`${stepsIndentation}  - `)) {
@@ -98,10 +98,7 @@ const findLastJobStep = (lines: readonly string[]): undefined | { lastStepIndex:
 const addDraftToCreateRelease = (content: Readonly<string>): string => {
   const lines = content.split('\n')
   const insertion = findDraftInsertion(lines)
-  if (!insertion) {
-    return content
-  }
-  if (insertion.hasDraft) {
+  if (!insertion || insertion.hasDraft) {
     return content
   }
 

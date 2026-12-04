@@ -1,3 +1,4 @@
+import type { PackageManifest } from '../Types/Types.ts'
 export const eslintPackageName = 'eslint'
 export const eslintConfigPackageName = '@lvce-editor/eslint-config'
 
@@ -13,7 +14,7 @@ export interface LatestEslintDependencyVersions {
 
 const dependencyKeys = ['dependencies', 'devDependencies', 'optionalDependencies'] as const
 
-const getDependencyVersion = (packageJson: any, dependencyName: string): string | undefined => {
+const getDependencyVersion = (packageJson: PackageManifest, dependencyName: string): string | undefined => {
   for (const key of dependencyKeys) {
     const version = packageJson[key]?.[dependencyName]
     if (typeof version === 'string') {
@@ -23,7 +24,7 @@ const getDependencyVersion = (packageJson: any, dependencyName: string): string 
   return undefined
 }
 
-export const getEslintDependencyVersions = (packageJson: any): EslintDependencyVersions => {
+export const getEslintDependencyVersions = (packageJson: PackageManifest): EslintDependencyVersions => {
   const eslint = getDependencyVersion(packageJson, eslintPackageName)
   const eslintConfig = getDependencyVersion(packageJson, eslintConfigPackageName)
   return {

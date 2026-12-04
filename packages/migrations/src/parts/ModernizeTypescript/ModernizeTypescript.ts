@@ -7,7 +7,7 @@ import { resolveUri } from '../UriUtils/UriUtils.ts'
 export type ModernizeTypescriptOptions = BaseMigrationOptions
 
 const getMajorVersion = (version: string): number | undefined => {
-  const match = version.match(/\d+/)
+  const match = /\d+/.exec(version)
   if (!match) {
     return undefined
   }

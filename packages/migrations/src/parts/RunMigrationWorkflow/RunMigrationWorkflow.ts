@@ -8,7 +8,7 @@ interface ArtifactManifest {
   readonly baseBranch?: string
   readonly branchName?: string
   readonly commitMessage?: string
-  readonly data?: any
+  readonly data?: unknown
   readonly deletedFiles?: readonly string[]
   readonly dryRun?: boolean
   readonly errorCode?: string
@@ -27,7 +27,7 @@ export interface RunMigrationWorkflowOptions {
   readonly baseBranch?: string
   readonly dryRun?: boolean
   readonly githubToken?: string
-  readonly invokeMigration?: (migrationId: string, options: Record<string, any>) => Promise<MigrationResult>
+  readonly invokeMigration?: (migrationId: string, options: Record<string, unknown>) => Promise<MigrationResult>
   readonly migrationId: string
   readonly migrationOptionsJson?: string
   readonly outputDir: string
@@ -59,7 +59,7 @@ const writeManifest = async (outputDir: string, manifest: Readonly<ArtifactManif
   await writeFile(manifestPath, JSON.stringify(manifest, null, 2) + '\n')
 }
 
-const getInvocationOptions = (targetRepository: string, migrationOptionsJson: string | undefined, githubToken: string | undefined): Record<string, any> => {
+const getInvocationOptions = (targetRepository: string, migrationOptionsJson: string | undefined, githubToken: string | undefined): Record<string, unknown> => {
   const { owner: repositoryOwner, repo: repositoryName } = assertAllowedTargetRepository(targetRepository)
   const parsedOptions = migrationOptionsJson ? JSON.parse(migrationOptionsJson) : {}
   return {
@@ -70,8 +70,8 @@ const getInvocationOptions = (targetRepository: string, migrationOptionsJson: st
   }
 }
 
-const invokeMigrationCommand = async (migrationId: string, options: Record<string, any>): Promise<MigrationResult> => {
-  const command = (commandMap as Record<string, (options: Record<string, any>) => Promise<unknown>>)[migrationId]
+const invokeMigrationCommand = async (migrationId: string, options: Record<string, unknown>): Promise<MigrationResult> => {
+  const command = (commandMap as unknown as Record<string, (options: Record<string, unknown>) => Promise<unknown>>)[migrationId]
   if (!command) {
     throw new Error(`Unknown migration command: ${migrationId}`)
   }
@@ -82,14 +82,20 @@ const invokeMigrationCommand = async (migrationId: string, options: Record<strin
   return result as MigrationResult
 }
 
-const getPlanRepositoryGroups = (data: any): Pick<ArtifactManifest, 'repositoriesNotToUpgrade' | 'repositoriesToUpgrade'> => {
+const getPlanRepositoryGroups = (value: unknown): Pick<ArtifactManifest, 'repositoriesNotToUpgrade' | 'repositoriesToUpgrade'> => {
+  type RepositoryPlan = { readonly entries?: readonly { readonly repository: string; readonly upgrade?: boolean }[] }
+  const data = value as { readonly releasePlan?: RepositoryPlan; readonly eslintUpdatePlan?: RepositoryPlan } | undefined
   const entries = data?.releasePlan?.entries || data?.eslintUpdatePlan?.entries
   if (!Array.isArray(entries)) {
     return {}
   }
   return {
-    repositoriesNotToUpgrade: entries.filter((entry: any) => entry.upgrade !== true).map((entry: any) => entry.repository),
-    repositoriesToUpgrade: entries.filter((entry: any) => entry.upgrade === true).map((entry: any) => entry.repository),
+    repositoriesNotToUpgrade: entries
+      .filter((entry: { readonly repository: string; readonly upgrade?: boolean }) => entry.upgrade !== true)
+      .map((entry: { readonly repository: string; readonly upgrade?: boolean }) => entry.repository),
+    repositoriesToUpgrade: entries
+      .filter((entry: { readonly repository: string; readonly upgrade?: boolean }) => entry.upgrade === true)
+      .map((entry: { readonly repository: string; readonly upgrade?: boolean }) => entry.repository),
   }
 }
 

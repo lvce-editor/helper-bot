@@ -24,20 +24,22 @@ const computeEnsureLernaExcludedContentCore = (currentContent: Readonly<string>)
     const ncuCommand = match[1]
 
     // Check if lerna is already excluded
-    if (!ncuCommand.includes('-x lerna')) {
-      // Add lerna to the exclusion list
-      let updatedCommand: string
-      if (ncuCommand.trim() === '') {
-        // No existing exclusions
-        updatedCommand = ' -x lerna'
-      } else {
-        // Has existing exclusions, add lerna to the end
-        updatedCommand = ncuCommand.replace(/(-x [^-]+)+$/, (match) => `${match} -x lerna`)
-      }
-
-      updatedContent = updatedContent.replace(match[0], () => `OUTPUT=\`ncu -u${updatedCommand}\``)
-      hasChanges = true
+    if (ncuCommand.includes('-x lerna')) {
+      continue
     }
+
+    // Add lerna to the exclusion list
+    let updatedCommand: string
+    if (ncuCommand.trim() === '') {
+      // No existing exclusions
+      updatedCommand = ' -x lerna'
+    } else {
+      // Has existing exclusions, add lerna to the end
+      updatedCommand = ncuCommand.replace(/(-x [^-]+)+$/, (match) => `${match} -x lerna`)
+    }
+
+    updatedContent = updatedContent.replace(match[0], () => `OUTPUT=\`ncu -u${updatedCommand}\``)
+    hasChanges = true
   }
 
   return {
@@ -55,8 +57,8 @@ export const computeEnsureLernaExcludedContent = async (options: Readonly<Comput
     let currentContent: string
     try {
       currentContent = await options.fs.readFile(scriptPath, 'utf8')
-    } catch (error: any) {
-      if (error && error.code === 'ENOENT') {
+    } catch (error) {
+      if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT') {
         return emptyMigrationResult
       }
       throw error

@@ -25,8 +25,8 @@ export const computeNewGitpodDockerfileContent = async (options: Readonly<Comput
     let currentContent: string
     try {
       currentContent = await options.fs.readFile(gitpodDockerfilePath, 'utf8')
-    } catch (error: any) {
-      if (error && error.code === 'ENOENT') {
+    } catch (error) {
+      if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT') {
         return emptyMigrationResult
       }
       throw error

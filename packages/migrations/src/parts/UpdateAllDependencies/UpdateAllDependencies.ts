@@ -36,7 +36,7 @@ export const updateAllDependencies = async (options: Readonly<UpdateAllDependenc
       })
       await options.exec('bash', ['scripts/update-dependencies.sh'], {
         cwd: options.clonedRepoUri,
-        // @ts-ignore
+
         env: {
           NODE_ENV: '',
           NODE_OPTIONS: '--max_old_space_size=1500',

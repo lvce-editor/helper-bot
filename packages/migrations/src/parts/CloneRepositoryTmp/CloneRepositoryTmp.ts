@@ -24,8 +24,7 @@ export const cloneRepositoryTmp = async (
   exec: ExecFunction,
   owner: string,
   repo: string,
-  githubToken?: string,
-  options: Readonly<CloneRepositoryTmpOptions> = {},
+  ...[githubToken, options = {}]: readonly [githubToken?: string, options?: Readonly<CloneRepositoryTmpOptions>]
 ): Promise<CloneRepositoryTmpResult> => {
   const tempDir = await mkdtemp(join(tmpdir(), `migration-${owner}-${repo}-${Date.now()}`))
 

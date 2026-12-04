@@ -27,9 +27,9 @@ export interface ClassicBranchProtection {
     readonly strict?: boolean
   }
   readonly restrictions?: {
-    readonly apps?: readonly any[]
-    readonly teams?: readonly any[]
-    readonly users?: readonly any[]
+    readonly apps?: readonly unknown[]
+    readonly teams?: readonly unknown[]
+    readonly users?: readonly unknown[]
   }
 }
 
@@ -50,8 +50,8 @@ export const getClassicBranchProtection = async (
     })
 
     return response.data
-  } catch (error: any) {
-    if (error && (error.status === 404 || error.status === 403)) {
+  } catch (error) {
+    if (typeof error === 'object' && error !== null && 'status' in error && (error.status === 404 || error.status === 403)) {
       return null
     }
     throw new VError(error, `Failed to fetch classic branch protection`)

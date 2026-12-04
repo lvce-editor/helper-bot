@@ -45,13 +45,19 @@ test('applies migration result successfully with file changes', async (): Promis
     .reply(201, {
       ref: 'refs/heads/migration-branch',
     })
-    .post('/repos/test-owner/test-repo/git/trees', (body: any) => {
-      return body.base_tree === 'base-tree-sha' && body.tree.length === 1 && body.tree[0].path === 'file1.txt'
-    })
+    .post(
+      '/repos/test-owner/test-repo/git/trees',
+      (body: {
+        readonly base_tree: string
+        readonly tree: readonly { readonly path: string; readonly mode: string; readonly sha: string | null; readonly type: string }[]
+      }) => {
+        return body.base_tree === 'base-tree-sha' && body.tree.length === 1 && body.tree[0].path === 'file1.txt'
+      },
+    )
     .reply(201, {
       sha: 'new-tree-sha',
     })
-    .post('/repos/test-owner/test-repo/git/commits', (body: any) => {
+    .post('/repos/test-owner/test-repo/git/commits', (body: { readonly message: string; readonly tree: string; readonly parents: readonly string[] }) => {
       return body.message === 'Test commit message' && body.tree === 'new-tree-sha' && body.parents[0] === 'base-sha'
     })
     .reply(201, {
@@ -72,7 +78,7 @@ test('applies migration result successfully with file changes', async (): Promis
       node_id: 'PR_node_id_123',
       number: 123,
     })
-    .post('/graphql', (body: any) => {
+    .post('/graphql', (body: { readonly query: string; readonly variables?: unknown }) => {
       return body.query.includes('enablePullRequestAutoMerge') && body.variables === undefined
     })
     .reply(200, {
@@ -134,7 +140,7 @@ test('applies branch protection modernization commands without creating a pull r
     .reply(403, {
       message: 'Forbidden',
     })
-    .post('/repos/test-owner/test-repo/rulesets', (body: any) => {
+    .post('/repos/test-owner/test-repo/rulesets', (body: { readonly name: string; readonly target: string }) => {
       return body.name === 'Protect main' && body.target === 'branch'
     })
     .reply(201, {
@@ -192,9 +198,12 @@ test('applies branch protection check update commands without creating a pull re
         },
       ],
     })
-    .patch('/repos/test-owner/test-repo/rulesets/123', (body: any) => {
-      return body.rules[0].parameters.checks.includes('pr-macos-26')
-    })
+    .patch(
+      '/repos/test-owner/test-repo/rulesets/123',
+      (body: { readonly rules: readonly { readonly parameters: { readonly checks: readonly string[] } }[] }) => {
+        return body.rules[0].parameters.checks.includes('pr-macos-26')
+      },
+    )
     .reply(200, {
       id: 123,
     })
@@ -261,9 +270,15 @@ test('applies repo commands after opening the migration pull request and before 
     .reply(201, {
       ref: 'refs/heads/migration-branch',
     })
-    .post('/repos/test-owner/test-repo/git/trees', (body: any) => {
-      return body.base_tree === 'base-tree-sha' && body.tree.length === 1 && body.tree[0].path === '.github/workflows/pr.yml'
-    })
+    .post(
+      '/repos/test-owner/test-repo/git/trees',
+      (body: {
+        readonly base_tree: string
+        readonly tree: readonly { readonly path: string; readonly mode: string; readonly sha: string | null; readonly type: string }[]
+      }) => {
+        return body.base_tree === 'base-tree-sha' && body.tree.length === 1 && body.tree[0].path === '.github/workflows/pr.yml'
+      },
+    )
     .reply(201, {
       sha: 'new-tree-sha',
     })
@@ -318,9 +333,12 @@ test('applies repo commands after opening the migration pull request and before 
         ],
       }
     })
-    .patch('/repos/test-owner/test-repo/rulesets/321', (body: any) => {
-      return body.rules[0].parameters.checks.includes('pr-macos-26')
-    })
+    .patch(
+      '/repos/test-owner/test-repo/rulesets/321',
+      (body: { readonly rules: readonly { readonly parameters: { readonly checks: readonly string[] } }[] }) => {
+        return body.rules[0].parameters.checks.includes('pr-macos-26')
+      },
+    )
     .reply(200, {
       id: 321,
     })
@@ -328,7 +346,7 @@ test('applies repo commands after opening the migration pull request and before 
     .reply(404, {
       message: 'Not Found',
     })
-    .post('/graphql', (body: any) => {
+    .post('/graphql', (body: { readonly query: string; readonly variables?: unknown }) => {
       events.push('auto-merge')
       return body.query.includes('enablePullRequestAutoMerge')
     })
@@ -406,9 +424,15 @@ test('handles file creation', async (): Promise<void> => {
     .reply(201, {
       ref: 'refs/heads/migration-branch',
     })
-    .post('/repos/test-owner/test-repo/git/trees', (body: any) => {
-      return body.base_tree === 'base-tree-sha' && body.tree.length === 1 && body.tree[0].path === 'new-file.txt'
-    })
+    .post(
+      '/repos/test-owner/test-repo/git/trees',
+      (body: {
+        readonly base_tree: string
+        readonly tree: readonly { readonly path: string; readonly mode: string; readonly sha: string | null; readonly type: string }[]
+      }) => {
+        return body.base_tree === 'base-tree-sha' && body.tree.length === 1 && body.tree[0].path === 'new-file.txt'
+      },
+    )
     .reply(201, {
       sha: 'new-tree-sha',
     })
@@ -499,16 +523,22 @@ test('handles file deletion', async (): Promise<void> => {
     .reply(201, {
       ref: 'refs/heads/migration-branch',
     })
-    .post('/repos/test-owner/test-repo/git/trees', (body: any) => {
-      return (
-        body.base_tree === 'base-tree-sha' &&
-        body.tree.length === 1 &&
-        body.tree[0].path === 'file-to-delete.txt' &&
-        body.tree[0].sha === null &&
-        body.tree[0].mode === '100644' &&
-        body.tree[0].type === 'blob'
-      )
-    })
+    .post(
+      '/repos/test-owner/test-repo/git/trees',
+      (body: {
+        readonly base_tree: string
+        readonly tree: readonly { readonly path: string; readonly mode: string; readonly sha: string | null; readonly type: string }[]
+      }) => {
+        return (
+          body.base_tree === 'base-tree-sha' &&
+          body.tree.length === 1 &&
+          body.tree[0].path === 'file-to-delete.txt' &&
+          body.tree[0].sha === null &&
+          body.tree[0].mode === '100644' &&
+          body.tree[0].type === 'blob'
+        )
+      },
+    )
     .reply(201, {
       sha: 'new-tree-sha',
     })
@@ -647,9 +677,15 @@ test('handles multiple files', async (): Promise<void> => {
     .reply(201, {
       ref: 'refs/heads/migration-branch',
     })
-    .post('/repos/test-owner/test-repo/git/trees', (body: any) => {
-      return body.base_tree === 'base-tree-sha' && body.tree.length === 2
-    })
+    .post(
+      '/repos/test-owner/test-repo/git/trees',
+      (body: {
+        readonly base_tree: string
+        readonly tree: readonly { readonly path: string; readonly mode: string; readonly sha: string | null; readonly type: string }[]
+      }) => {
+        return body.base_tree === 'base-tree-sha' && body.tree.length === 2
+      },
+    )
     .reply(201, {
       sha: 'new-tree-sha',
     })
@@ -737,7 +773,7 @@ test('uses default branch name when not provided', async (): Promise<void> => {
     .reply(404, {
       message: 'Not Found',
     })
-    .post('/repos/test-owner/test-repo/git/refs', (body: any) => {
+    .post('/repos/test-owner/test-repo/git/refs', (body: { readonly ref: string; readonly sha: string }) => {
       return body.ref.startsWith('refs/heads/migration-') && body.sha === 'base-sha'
     })
     .reply(201, {
@@ -771,8 +807,9 @@ test('uses default branch name when not provided', async (): Promise<void> => {
     .reply(200, {
       ref: 'refs/heads/migration-1234567890',
     })
-    .post('/repos/test-owner/test-repo/pulls', (body: any) => {
-      return body.base === 'main' && body.head.match(/^migration-\d+$/) && body.title === 'Test PR Title'
+    .post('/repos/test-owner/test-repo/pulls', (body: { readonly base: string; readonly head: string; readonly title: string }) => {
+      const hasMigrationBranch = /^migration-\d+$/.exec(body.head) !== null
+      return hasMigrationBranch && body.base === 'main' && body.title === 'Test PR Title'
     })
     .reply(201, {
       node_id: 'PR_node_id_111',

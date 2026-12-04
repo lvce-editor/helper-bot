@@ -1,4 +1,5 @@
 import { expect, jest, test } from '@jest/globals'
+import type { ExecFunction } from '../src/parts/Types/Types.ts'
 import { createMockFs } from '../src/parts/CreateMockFs/CreateMockFs.ts'
 import { updateEslintDependencies } from '../src/parts/UpdateEslintDependencies/UpdateEslintDependencies.ts'
 import { pathToUri, resolveUri } from '../src/parts/UriUtils/UriUtils.ts'
@@ -28,7 +29,7 @@ test('updates eslint and eslint config together and returns only package files',
       [resolveUri('package.json', clonedRepoUri)]: JSON.stringify(oldPackageJson, null, 2) + '\n',
     },
   })
-  const exec = jest.fn(async (_file: string, _args?: readonly string[], _options?: { cwd?: string }) => {
+  const exec = jest.fn<ExecFunction>(async (_file, _args, _options) => {
     await fs.writeFile(resolveUri('package.json', clonedRepoUri), newPackageJsonContent)
     await fs.writeFile(resolveUri('package-lock.json', clonedRepoUri), newPackageLockJsonContent)
     return { exitCode: 0, stderr: '', stdout: '' }
@@ -74,7 +75,7 @@ test('does not run npm when both dependencies are current', async () => {
       }),
     },
   })
-  const exec = jest.fn() as any
+  const exec = jest.fn<ExecFunction>()
 
   const result = await updateEslintDependencies({
     clonedRepoUri,

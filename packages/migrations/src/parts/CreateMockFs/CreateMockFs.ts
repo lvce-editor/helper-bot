@@ -78,10 +78,7 @@ class MockFs {
   async readFile(path: MockPath, encoding?: string): Promise<string> {
     const pathStr = validateUri(path, 'readFile', true)
     if (!hasOwnFile(this.files, pathStr)) {
-      const error = new Error('ENOENT: no such file or directory')
-      // @ts-ignore
-      error.code = 'ENOENT'
-      throw error
+      throw Object.assign(new Error('ENOENT: no such file or directory'), { code: 'ENOENT' })
     }
     return this.files[pathStr]
   }
@@ -92,7 +89,7 @@ class MockFs {
     this.files[pathStr] = dataStr
   }
 
-  async mkdir(path: MockPath, options?: any): Promise<void> {
+  async mkdir(path: MockPath, _options?: unknown): Promise<void> {
     // Mock implementation - just track that directory exists
     const pathStr = validateUri(path, 'mkdir')
     if (!hasOwnFile(this.files, pathStr)) {
@@ -100,7 +97,7 @@ class MockFs {
     }
   }
 
-  async rm(path: MockPath, options?: any): Promise<void> {
+  async rm(path: MockPath, _options?: unknown): Promise<void> {
     const pathStr = validateUri(path, 'rm')
     delete this.files[pathStr]
     // Also remove all files that start with this path
@@ -126,17 +123,17 @@ class MockFs {
     return Object.keys(this.files).some((key) => key.startsWith(dirPath))
   }
 
-  async readdir(path: MockPath, options?: Readonly<{ withFileTypes?: boolean; recursive?: boolean }>): Promise<any> {
+  async readdir(
+    path: MockPath,
+    options?: Readonly<{ withFileTypes?: boolean; recursive?: boolean }>,
+  ): Promise<string[] | ReturnType<typeof getDirectoryEntries>> {
     const pathStr = validateUri(path, 'readdir', true)
     const dirPath = pathStr.endsWith('/') ? pathStr : pathStr + '/'
 
     const hasDirectory = this.files[dirPath] === '[DIRECTORY]'
     const hasFiles = Object.keys(this.files).some((key) => key.startsWith(dirPath))
     if (!hasDirectory && !hasFiles && !isImplicitRootDirectory(dirPath)) {
-      const error = new Error('ENOENT: no such file or directory')
-      // @ts-ignore
-      error.code = 'ENOENT'
-      throw error
+      throw Object.assign(new Error('ENOENT: no such file or directory'), { code: 'ENOENT' })
     }
 
     if (options?.recursive) {

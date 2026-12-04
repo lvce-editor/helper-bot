@@ -25,7 +25,7 @@ const updateMultilineRules = (content: string, fullRulesObject: string, rulesCon
   }
 
   const lastContentLine = lines[lastContentLineIndex]
-  const match = lastContentLine.match(/^(\s+)/)
+  const match = /^(\s+)/.exec(lastContentLine)
   const indent = match ? match[1] : ' '.repeat(6)
   if (!lastContentLine.trimEnd().endsWith(',')) {
     lines[lastContentLineIndex] = `${lastContentLine},`
@@ -61,7 +61,7 @@ const processFile = (content: string): { newContent: string; changed: boolean } 
     return { changed: false, newContent: content }
   }
 
-  const exportDefaultMatch = content.match(/export\s+default\s+(\[[\s\S]*\])/)
+  const exportDefaultMatch = /export\s+default\s+(\[[\s\S]*\])/.exec(content)
   if (!exportDefaultMatch) {
     return { changed: false, newContent: content }
   }
@@ -69,7 +69,7 @@ const processFile = (content: string): { newContent: string; changed: boolean } 
   let newContent: string
   const arrayContent = exportDefaultMatch[1]
   // eslint-disable-next-line sonarjs/super-linear-regex -- This migration scans small eslint config files and preserves their formatting.
-  const rulesObjectMatch = arrayContent.match(/{[\s\S]*?rules:\s*{([^}]*)}[\s\S]*?}/)
+  const rulesObjectMatch = /{[\s\S]*?rules:\s*{([^}]*)}[\s\S]*?}/.exec(arrayContent)
 
   if (rulesObjectMatch) {
     const rulesContent = rulesObjectMatch[1]

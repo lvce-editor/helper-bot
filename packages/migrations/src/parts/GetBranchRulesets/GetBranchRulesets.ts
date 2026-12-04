@@ -23,8 +23,8 @@ export const getBranchRulesets = async (repositoryOwner: string, repositoryName:
       return response.data as Ruleset[]
     }
     return []
-  } catch (error: any) {
-    if (error && error.status === 404) {
+  } catch (error) {
+    if (typeof error === 'object' && error !== null && 'status' in error && error.status === 404) {
       return []
     }
     throw new VError(error, `Failed to fetch branch rulesets`)

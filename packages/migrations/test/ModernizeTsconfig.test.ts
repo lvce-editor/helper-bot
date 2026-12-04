@@ -1,4 +1,5 @@
 import { test, expect, jest } from '@jest/globals'
+import type { ExecFunction } from '../src/parts/Types/Types.ts'
 import { createMockExec } from '../src/parts/CreateMockExec/CreateMockExec.ts'
 import { createMockFs } from '../src/parts/CreateMockFs/CreateMockFs.ts'
 import { modernizeTsconfig } from '../src/parts/ModernizeTsconfig/ModernizeTsconfig.ts'
@@ -22,7 +23,7 @@ test('updates moduleResolution and module in e2e tsconfig', async () => {
       [targetPath]: content,
     },
   })
-  const mockExecFn = jest.fn(async (file: string, args?: readonly string[], options?: { cwd?: string }) => {
+  const mockExecFn = jest.fn<ExecFunction>(async (file, args, options) => {
     if (file === 'npm' && args?.join(' ') === 'ci --ignore-scripts' && options?.cwd === clonedRepoUri) {
       return { exitCode: 0, stderr: '', stdout: '' }
     }
@@ -91,7 +92,7 @@ test('creates compilerOptions when missing', async () => {
       [resolveUri('packages/e2e/tsconfig.json', clonedRepoUri)]: content,
     },
   })
-  const mockExecFn = jest.fn(async (file: string, args?: readonly string[], options?: { cwd?: string }) => {
+  const mockExecFn = jest.fn<ExecFunction>(async (file, args, options) => {
     if (file === 'npm' && args?.join(' ') === 'ci --ignore-scripts' && options?.cwd === clonedRepoUri) {
       return { exitCode: 0, stderr: '', stdout: '' }
     }

@@ -2,7 +2,7 @@ import type { Octokit } from '@octokit/rest'
 import type * as FsPromises from 'node:fs/promises'
 import { Octokit as OctokitConstructor } from '@octokit/rest'
 import type { MigrationResult, ExecFunction } from '../Types/Types.ts'
-import { cloneRepositoryTmp, type CloneRepositoryTmpOptions, type CloneRepositoryTmpResult } from '../CloneRepositoryTmp/CloneRepositoryTmp.ts'
+import { cloneRepositoryTmp, type CloneRepositoryTmpResult } from '../CloneRepositoryTmp/CloneRepositoryTmp.ts'
 import {
   eslintConfigPackageName,
   eslintPackageName,
@@ -46,13 +46,7 @@ type FileSystem = Readonly<typeof FsPromises> & {
   exists: (path: string | Readonly<Buffer> | Readonly<URL>) => Promise<boolean>
 }
 
-type CloneRepository = (
-  exec: ExecFunction,
-  owner: string,
-  repo: string,
-  githubToken?: string,
-  options?: Readonly<CloneRepositoryTmpOptions>,
-) => Promise<CloneRepositoryTmpResult>
+type CloneRepository = typeof cloneRepositoryTmp
 
 export interface PlanOrgEslintUpdatesOptions {
   readonly cloneRepository?: CloneRepository

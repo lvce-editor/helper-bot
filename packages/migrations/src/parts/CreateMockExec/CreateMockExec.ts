@@ -1,22 +1,16 @@
 import type { ExecFunction } from '../Types/Types.ts'
 import { validateUri } from '../UriUtils/UriUtils.ts'
 
-const defaultMockExec = async (
-  _file: string,
-  _args?: readonly string[],
-  options?: Readonly<{ cwd?: string }>,
-): Promise<{ exitCode: number; stderr: string; stdout: string }> => {
+const defaultMockExec: ExecFunction = async (_file, _args, options) => {
   if (options?.cwd) {
     validateUri(options.cwd, 'exec cwd')
   }
   return { exitCode: 0, stderr: '', stdout: '' }
 }
 
-export const createMockExec = (
-  mockFn?: (file: string, args?: readonly string[], options?: Readonly<{ cwd?: string }>) => Promise<{ exitCode: number; stderr: string; stdout: string }>,
-): ExecFunction => {
+export const createMockExec = (mockFn?: ExecFunction): ExecFunction => {
   if (mockFn) {
-    return (file: string, args?: readonly string[], options?: Readonly<{ cwd?: string }>) => {
+    return (file, args, options) => {
       if (options?.cwd) {
         validateUri(options.cwd, 'exec cwd')
       }

@@ -1,4 +1,5 @@
 import { expect, jest, test } from '@jest/globals'
+import type { ExecFunction } from '../src/parts/Types/Types.ts'
 import { createMockFs } from '../src/parts/CreateMockFs/CreateMockFs.ts'
 import { planTypingBenchmarkUpdate } from '../src/parts/PlanTypingBenchmarkUpdate/PlanTypingBenchmarkUpdate.ts'
 import { pathToUri, resolveUri } from '../src/parts/UriUtils/UriUtils.ts'
@@ -36,7 +37,7 @@ test('plans only published LVCE runtime updates that differ from exact pins', as
 
   const result = await planTypingBenchmarkUpdate({
     clonedRepoUri,
-    exec: jest.fn() as any,
+    exec: jest.fn<ExecFunction>(),
     fetch,
     fs,
     repositoryName: 'lvce-typing-benchmark',
@@ -84,7 +85,7 @@ test('returns no updates when the target repository already has the latest runti
 
   const result = await planTypingBenchmarkUpdate({
     clonedRepoUri,
-    exec: jest.fn() as any,
+    exec: jest.fn<ExecFunction>(),
     fetch,
     fs,
     repositoryName: 'lvce-typing-benchmark',
@@ -97,7 +98,7 @@ test('returns no updates when the target repository already has the latest runti
 test('rejects another target repository', async () => {
   const result = await planTypingBenchmarkUpdate({
     clonedRepoUri: pathToUri('/test/other'),
-    exec: jest.fn() as any,
+    exec: jest.fn<ExecFunction>(),
     fetch: createLatestVersionsFetch({}),
     fs: createMockFs(),
     repositoryName: 'helper-bot',

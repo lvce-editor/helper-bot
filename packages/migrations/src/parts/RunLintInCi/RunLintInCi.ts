@@ -40,7 +40,7 @@ const addLintStepToWorkflowContent = (content: string): { content: string; error
 
   // Get the indentation of the reference line
   const referenceLine = lines[insertIndex]
-  const indentation = referenceLine.match(/^(\s*)/)?.[1] || ''
+  const indentation = /^(\s*)/.exec(referenceLine)?.[1] || ''
 
   // Insert the lint step after the reference line
   const newLines = [...lines.slice(0, insertIndex + 1), `${indentation}- run: npm run lint`, ...lines.slice(insertIndex + 1)]

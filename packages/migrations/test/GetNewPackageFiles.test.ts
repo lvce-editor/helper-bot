@@ -1,4 +1,5 @@
 import { afterEach, test, expect, jest } from '@jest/globals'
+import type { ExecFunction } from '../src/parts/Types/Types.ts'
 import { createMockExec } from '../src/parts/CreateMockExec/CreateMockExec.ts'
 import { createMockFs } from '../src/parts/CreateMockFs/CreateMockFs.ts'
 import { getNewPackageFiles } from '../src/parts/GetNewPackageFiles/GetNewPackageFiles.ts'
@@ -35,9 +36,7 @@ test('generates new package files with updated dependency', async () => {
     },
   })
 
-  const mockExecFn = jest.fn<
-    (file: string, args?: readonly string[], options?: { cwd?: string }) => Promise<{ stdout: string; stderr: string; exitCode: number }>
-  >(async (file, args, options) => {
+  const mockExecFn = jest.fn<ExecFunction>(async (file, args, options) => {
     if (file === 'npm' && args?.[0] === 'install') {
       // Write a mock package-lock.json after npm install
       const cwd = options?.cwd
@@ -171,7 +170,7 @@ test.each([
     },
   })
   let attempts = 0
-  const mockExecFn = jest.fn(async (_file: string, _args?: readonly string[], options?: { cwd?: string }) => {
+  const mockExecFn = jest.fn<ExecFunction>(async (_file, _args, options) => {
     attempts++
     if (attempts <= failures) {
       throw new Error(message)

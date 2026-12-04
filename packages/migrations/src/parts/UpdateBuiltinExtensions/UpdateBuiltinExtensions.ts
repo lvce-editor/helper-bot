@@ -5,7 +5,9 @@ import { stringifyError } from '../StringifyError/StringifyError.ts'
 import { stringifyJson } from '../StringifyJson/StringifyJson.ts'
 import { normalizePath, resolveUri } from '../UriUtils/UriUtils.ts'
 
-const getNewValue = (value: readonly any[], repoName: string, version: string): any[] => {
+type BuiltinExtension = { readonly name: string; readonly version?: string }
+
+const getNewValue = (value: readonly BuiltinExtension[], repoName: string, version: string): BuiltinExtension[] => {
   return value.map((item) => {
     if (item.name === `builtin.${repoName}`) {
       return {
@@ -38,8 +40,8 @@ export const updateBuiltinExtensions = async (options: Readonly<UpdateBuiltinExt
     let currentContent: string
     try {
       currentContent = await options.fs.readFile(filePath, 'utf8')
-    } catch (error: any) {
-      if (error && error.code === 'ENOENT') {
+    } catch (error) {
+      if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT') {
         return emptyMigrationResult
       }
       throw error

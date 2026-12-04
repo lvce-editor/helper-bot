@@ -1,4 +1,6 @@
+import type { Octokit } from '@octokit/rest'
 import { expect, jest, test } from '@jest/globals'
+import type { ExecFunction } from '../src/parts/Types/Types.ts'
 import { createMockFs } from '../src/parts/CreateMockFs/CreateMockFs.ts'
 import { planOrgEslintUpdates, planOrgEslintUpdatesMigration } from '../src/parts/PlanOrgEslintUpdates/PlanOrgEslintUpdates.ts'
 import { pathToUri, resolveUri } from '../src/parts/UriUtils/UriUtils.ts'
@@ -13,14 +15,14 @@ const getRequestUrl = (input: string | URL | Request): string => {
   return input.url
 }
 
-const createMockOctokitConstructor = (repositories: readonly any[]): any => {
+const createMockOctokitConstructor = (repositories: readonly unknown[]): typeof Octokit => {
   return class {
-    request = async (route: string, options: any): Promise<any> => {
+    request = async (route: string, options: unknown): Promise<unknown> => {
       expect(route).toBe('GET /orgs/{org}/repos')
       expect(options).toMatchObject({ org: 'lvce-editor', type: 'public' })
       return { data: repositories }
     }
-  }
+  } as unknown as typeof Octokit
 }
 
 const createLatestVersionsFetch = (): typeof globalThis.fetch => {
@@ -57,7 +59,7 @@ test('sequentially plans eslint updates and disposes each cloned repository', as
     },
   })
   const events: string[] = []
-  const cloneRepository = jest.fn(async (_exec: any, _owner: string, repo: string) => {
+  const cloneRepository = jest.fn(async (_exec: unknown, _owner: string, repo: string) => {
     events.push(`clone:${repo}`)
     return {
       async [Symbol.asyncDispose](): Promise<void> {
@@ -68,8 +70,8 @@ test('sequentially plans eslint updates and disposes each cloned repository', as
   })
   const repositories = [{ name: 'outdated' }, { name: 'current' }, { archived: true, name: 'archived' }]
   const plan = await planOrgEslintUpdates({
-    cloneRepository: cloneRepository as any,
-    exec: jest.fn() as any,
+    cloneRepository: cloneRepository,
+    exec: jest.fn<ExecFunction>(),
     fetch: createLatestVersionsFetch(),
     fs,
     now: '2026-07-15T00:00:00.000Z',
@@ -119,8 +121,8 @@ test('sequentially plans eslint updates and disposes each cloned repository', as
 
 test('returns the eslint update plan as migration artifact data', async () => {
   const result = await planOrgEslintUpdatesMigration({
-    cloneRepository: jest.fn() as any,
-    exec: jest.fn() as any,
+    cloneRepository: jest.fn<NonNullable<Parameters<typeof planOrgEslintUpdates>[0]['cloneRepository']>>(),
+    exec: jest.fn<ExecFunction>(),
     fetch: createLatestVersionsFetch(),
     fs: createMockFs(),
     now: '2026-07-15T00:00:00.000Z',

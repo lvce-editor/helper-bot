@@ -10,12 +10,12 @@ import { getNewPackageFiles } from '../src/parts/GetNewPackageFiles/GetNewPackag
 // Production's filesystem adapter accepts URI strings; native fs requires URL objects.
 const uriFs = {
   ...fs,
-  mkdir: (path: string, options: any) => fs.mkdir(new URL(path), options),
-  readdir: (path: string, options: any) => fs.readdir(new URL(path), options),
+  mkdir: (path: string, options: Parameters<typeof fs.mkdir>[1]) => fs.mkdir(new URL(path), options),
+  readdir: (path: string, options: Parameters<typeof fs.readdir>[1]) => fs.readdir(new URL(path), options),
   readFile: (path: string, encoding: BufferEncoding) => fs.readFile(new URL(path), encoding),
-  rm: (path: string, options: any) => fs.rm(new URL(path), options),
+  rm: (path: string, options: Parameters<typeof fs.rm>[1]) => fs.rm(new URL(path), options),
   writeFile: (path: string, content: string) => fs.writeFile(new URL(path), content),
-} as BaseMigrationOptions['fs']
+} as unknown as BaseMigrationOptions['fs']
 
 test('produces a workspace update that passes real npm ci offline', async () => {
   const folder = await fs.mkdtemp(join(tmpdir(), 'helper-workspace-integration-'))

@@ -1,3 +1,4 @@
+import type { PackageManifest } from '../Types/Types.ts'
 import type { BaseMigrationOptions, ChangedFile, MigrationResult } from '../Types/Types.ts'
 import { ERROR_CODES } from '../ErrorCodes/ErrorCodes.ts'
 import { createMigrationResult, createValidationErrorMigrationResult, emptyMigrationResult } from '../GetHttpStatusCode/GetHttpStatusCode.ts'
@@ -34,7 +35,7 @@ const getScopedDependencyName = (dependencyName: string): string => {
   return `@lvce-editor/${dependencyName}`
 }
 
-const getDependencyKey = (packageJson: any, dependencyName: string): DependencyKey | undefined => {
+const getDependencyKey = (packageJson: PackageManifest, dependencyName: string): DependencyKey | undefined => {
   for (const key of dependencyKeys) {
     if (packageJson[key]?.[dependencyName]) {
       return key
@@ -106,8 +107,8 @@ const readLockfile = async (options: Readonly<UpdateSpecificDependenciesOptions>
   const path = normalizePath(`${toFolder}/package-lock.json`)
   try {
     return { content: await options.fs.readFile(resolveUri(path, options.clonedRepoUri), 'utf8'), path }
-  } catch (error: any) {
-    if (error?.code !== 'ENOENT') {
+  } catch (error) {
+    if (typeof error !== 'object' || error === null || !('code' in error) || error.code !== 'ENOENT') {
       throw error
     }
     const content = await options.fs.readFile(resolveUri('package-lock.json', options.clonedRepoUri), 'utf8')
@@ -127,12 +128,12 @@ const updatePackageFolder = async (
   const packageJsonPath = normalizePath(`${toFolder}/package.json`)
   const packageJsonUri = resolveUri(packageJsonPath, options.clonedRepoUri)
   const packageFolderUri = resolveUri(toFolder, options.clonedRepoUri)
-  let packageJson: any
+  let packageJson: PackageManifest
 
   try {
     packageJson = JSON.parse(await options.fs.readFile(packageJsonUri, 'utf8'))
-  } catch (error: any) {
-    if (error?.code === 'ENOENT') {
+  } catch (error) {
+    if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT') {
       return []
     }
     throw error
@@ -145,10 +146,11 @@ const updatePackageFolder = async (
       continue
     }
     const newDependency = `${options.exactVersions ? '' : '^'}${update.newVersion}`
-    if (packageJson[dependencyKey][update.dependencyName] === newDependency) {
+    const dependencies = packageJson[dependencyKey]!
+    if (dependencies[update.dependencyName] === newDependency) {
       continue
     }
-    packageJson[dependencyKey][update.dependencyName] = newDependency
+    dependencies[update.dependencyName] = newDependency
     hasChanges = true
   }
 

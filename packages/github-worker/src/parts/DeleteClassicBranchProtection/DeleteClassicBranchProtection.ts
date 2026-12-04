@@ -40,9 +40,9 @@ export const deleteClassicBranchProtection = async (options: DeleteClassicBranch
       error: `Failed to delete classic branch protection: ${response.status} - ${JSON.stringify(response.data)}`,
       success: false,
     }
-  } catch (error: any) {
+  } catch (error) {
     return {
-      error: `Failed to delete classic branch protection: ${error.message}`,
+      error: `Failed to delete classic branch protection: ${error instanceof Error ? error.message : String(error)}`,
       success: false,
     }
   }

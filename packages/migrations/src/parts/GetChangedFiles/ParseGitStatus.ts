@@ -4,16 +4,16 @@ export interface ParsedGitStatusEntry {
 }
 
 /**
- * Parses Git status --porcelain output into structured entries.
- *
- * Git status --porcelain format: XY PATH
- * - X = index status, Y = working tree status
- * - Format is exactly 2 characters for status, then a space, then the path
- * - For untracked files, format is "?? PATH"
- *
- * @param gitStatusOutput - The stdout from `git status --porcelain`
- * @returns Array of parsed entries with status and filePath
- */
+Parses Git status --porcelain output into structured entries.
+
+Git status --porcelain format: XY PATH
+- X = index status, Y = working tree status
+- Format is exactly 2 characters for status, then a space, then the path
+- For untracked files, format is "?? PATH"
+
+@param gitStatusOutput - The stdout from `git status --porcelain`
+@returns Array of parsed entries with status and filePath
+*/
 export const parseGitStatus = (gitStatusOutput: string): ParsedGitStatusEntry[] => {
   const entries: ParsedGitStatusEntry[] = []
   const outputLines = gitStatusOutput.split('\n').filter((line) => line.trim().length > 0)

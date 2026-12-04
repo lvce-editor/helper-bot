@@ -12,14 +12,31 @@ export type IssueLockingConfig = {
   readonly writeIntervalMs: number
 }
 
+interface ClosedIssue {
+  readonly closed_at?: string | null
+  readonly locked?: boolean
+  readonly number: number
+  readonly pull_request?: unknown
+  readonly state?: string
+}
+
+interface PullRequest {
+  readonly merged_at?: string | null
+}
+
+interface GitHubRequestError {
+  readonly response?: { readonly headers?: Readonly<Record<string, string | undefined>> }
+  readonly status?: number
+}
+
 export type LockingOctokit = {
   readonly issues: {
-    listForRepo(options: Record<string, unknown>): Promise<{ data: readonly any[] }>
-    get(options: Record<string, unknown>): Promise<{ data: any }>
+    listForRepo(options: Record<string, unknown>): Promise<{ data: readonly ClosedIssue[] }>
+    get(options: Record<string, unknown>): Promise<{ data: ClosedIssue }>
     lock(options: Record<string, unknown>): Promise<unknown>
   }
   readonly pulls: {
-    get(options: Record<string, unknown>): Promise<{ data: any }>
+    get(options: Record<string, unknown>): Promise<{ data: PullRequest }>
   }
 }
 
@@ -35,7 +52,7 @@ const defaultConfig: IssueLockingConfig = {
   writeIntervalMs: 1000,
 }
 
-const isRecord = (value: unknown): value is Record<string, any> => typeof value === 'object' && value !== null && !Array.isArray(value)
+const isRecord = (value: unknown): value is Record<string, unknown> => typeof value === 'object' && value !== null && !Array.isArray(value)
 
 const positiveInteger = (value: unknown, name: string, maximum: number): number => {
   if (!Number.isSafeInteger(value) || (value as number) < 1 || (value as number) > maximum) {
@@ -67,7 +84,16 @@ export const parseIssueLockingConfig = (value: unknown): IssueLockingConfig => {
   }
   const hour = schedule.hour ?? defaultConfig.schedule.hour
   const minute = schedule.minute ?? defaultConfig.schedule.minute
-  if (!Number.isSafeInteger(hour) || hour < 0 || hour > 23 || !Number.isSafeInteger(minute) || minute < 0 || minute > 59) {
+  if (
+    typeof hour !== 'number' ||
+    typeof minute !== 'number' ||
+    !Number.isSafeInteger(hour) ||
+    hour < 0 ||
+    hour > 23 ||
+    !Number.isSafeInteger(minute) ||
+    minute < 0 ||
+    minute > 59
+  ) {
     throw new Error('issueLocking.schedule hour and minute must be a valid 24-hour time')
   }
   const timeZone = schedule.timeZone ?? defaultConfig.schedule.timeZone
@@ -95,20 +121,27 @@ export const parseIssueLockingConfig = (value: unknown): IssueLockingConfig => {
 }
 
 const repoParts = (repository: string): RepoConfig => {
-  const [owner, repo] = repository.split('/')
+  const [owner, repo] = repository.split('/', 2)
   return { owner, repo }
 }
 
 const delay = (milliseconds: number): Promise<void> => new Promise((resolve) => setTimeout(resolve, milliseconds))
 
-const isRateLimitError = (error: any): boolean =>
-  error?.status === 429 || (error?.status === 403 && (error?.response?.headers?.['x-ratelimit-remaining'] === '0' || error?.response?.headers?.['retry-after']))
-const isPermissionError = (error: any): boolean => error?.status === 403 && !isRateLimitError(error)
+const getGitHubRequestError = (error: unknown): GitHubRequestError | undefined => (isRecord(error) ? error : undefined)
 
-const logError = (log: (message: string) => void, repository: string, operation: string, error: any): void => {
+const isRateLimitError = (error: unknown): boolean => {
+  const requestError = getGitHubRequestError(error)
+  const headers = requestError?.response?.headers
+  return requestError?.status === 429 || (requestError?.status === 403 && (headers?.['x-ratelimit-remaining'] === '0' || Boolean(headers?.['retry-after'])))
+}
+
+const isPermissionError = (error: unknown): boolean => getGitHubRequestError(error)?.status === 403 && !isRateLimitError(error)
+
+const logError = (log: (message: string) => void, repository: string, operation: string, error: unknown): void => {
   if (isRateLimitError(error)) {
-    const retryAfter = error?.response?.headers?.['retry-after']
-    const resetAt = error?.response?.headers?.['x-ratelimit-reset']
+    const headers = getGitHubRequestError(error)?.response?.headers
+    const retryAfter = headers?.['retry-after']
+    const resetAt = headers?.['x-ratelimit-reset']
     const details = [retryAfter && `retry after ${retryAfter}s`, resetAt && `reset at ${resetAt}`].filter(Boolean).join('; ')
     const suffix = details ? `; ${details}` : ''
     log(`Issue locking deferred for ${repository}: GitHub rate limit during ${operation}${suffix}`)
@@ -132,7 +165,7 @@ const lockCandidate = async ({
   waitBeforeWrite,
 }: {
   readonly config: IssueLockingConfig
-  readonly item: any
+  readonly item: ClosedIssue
   readonly octokit: LockingOctokit
   readonly owner: string
   readonly repo: string
@@ -179,7 +212,7 @@ const lockPage = async ({
   readonly config: IssueLockingConfig
   readonly cutoff: number
   readonly examined: number
-  readonly items: readonly any[]
+  readonly items: readonly ClosedIssue[]
   readonly locked: number
   readonly log: (message: string) => void
   readonly octokit: LockingOctokit
@@ -228,7 +261,7 @@ export const lockOldConversations = async ({
   let page = 1
   const counts = { examined: 0, locked: 0 }
   while (page <= config.maxPagesPerRun && counts.examined < config.maxItemsPerRun && counts.locked < config.maxItemsPerRun) {
-    let items: readonly any[]
+    let items: readonly ClosedIssue[]
     try {
       const response = await octokit.issues.listForRepo({ direction: 'asc', owner, page, per_page: 100, repo, sort: 'updated', state: 'closed' })
       items = response.data
@@ -338,9 +371,11 @@ export const scheduleIssueLocking = ({
   scheduleNext()
   return () => {
     stopped = true
-    if (timer) {
-      clearTimeout(timer)
-      timer = undefined
+    if (!timer) {
+      return
     }
+
+    clearTimeout(timer)
+    timer = undefined
   }
 }

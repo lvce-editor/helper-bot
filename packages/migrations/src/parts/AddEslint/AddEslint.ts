@@ -1,6 +1,7 @@
 import type * as FsPromises from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import type { PackageManifest } from '../Types/Types.ts'
 import type { BaseMigrationOptions, MigrationResult } from '../Types/Types.ts'
 import { ERROR_CODES } from '../ErrorCodes/ErrorCodes.ts'
 import { emptyMigrationResult, getHttpStatusCode } from '../GetHttpStatusCode/GetHttpStatusCode.ts'
@@ -11,7 +12,7 @@ import { pathToUri, uriToPath, resolveUri } from '../UriUtils/UriUtils.ts'
 const addEslintCore = async (
   fs: Readonly<typeof FsPromises>,
   exec: BaseMigrationOptions['exec'],
-  oldPackageJson: any,
+  oldPackageJson: PackageManifest,
 ): Promise<{
   newPackageJsonString: string
   newPackageLockJsonString: string
