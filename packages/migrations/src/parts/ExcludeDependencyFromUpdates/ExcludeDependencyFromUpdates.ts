@@ -95,8 +95,8 @@ export const excludeDependencyFromUpdates = async (options: Readonly<ExcludeDepe
     let currentContent: string
     try {
       currentContent = await options.fs.readFile(scriptPath, 'utf8')
-    } catch (error: any) {
-      if (error && error.code === 'ENOENT') {
+    } catch (error) {
+      if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT') {
         return emptyMigrationResult
       }
       throw error

@@ -1,20 +1,21 @@
 import type { Octokit } from '@octokit/rest'
 import { expect, test } from '@jest/globals'
 import * as FsPromises from 'node:fs/promises'
+import type { BaseMigrationOptions } from '../src/parts/Types/Types.ts'
 import { getBranchProtection } from '../src/parts/GetBranchProtection/GetBranchProtection.ts'
 
-const createMockOctokit = (requestHandler: (route: string, options: any) => Promise<any>): Octokit => {
+const createMockOctokit = (requestHandler: (route: string, options: unknown) => Promise<unknown>): Octokit => {
   return {
     request: requestHandler,
-  } as any
+  } as unknown as Octokit
 }
 
-const createMockOctokitConstructor = (mockOctokit: Octokit): any => {
+const createMockOctokitConstructor = (mockOctokit: Octokit): typeof Octokit => {
   return class {
-    constructor(_options: any) {
+    constructor(_options: unknown) {
       return mockOctokit
     }
-  }
+  } as unknown as typeof Octokit
 }
 
 test('returns rulesets when available', async (): Promise<void> => {
@@ -37,7 +38,7 @@ test('returns rulesets when available', async (): Promise<void> => {
     clonedRepoUri: 'file:///tmp/test',
     exec: async () => ({ exitCode: 0, stderr: '', stdout: '' }),
     fetch: globalThis.fetch,
-    fs: FsPromises as any,
+    fs: FsPromises as unknown as BaseMigrationOptions['fs'],
     githubToken: 'test-token',
     OctokitConstructor: createMockOctokitConstructor(mockOctokit),
     repositoryName: 'test-repo',
@@ -89,7 +90,7 @@ test('returns classic branch protection when rulesets not available', async (): 
     clonedRepoUri: 'file:///tmp/test',
     exec: async () => ({ exitCode: 0, stderr: '', stdout: '' }),
     fetch: globalThis.fetch,
-    fs: FsPromises as any,
+    fs: FsPromises as unknown as BaseMigrationOptions['fs'],
     githubToken: 'test-token',
     OctokitConstructor: createMockOctokitConstructor(mockOctokit),
     repositoryName: 'test-repo',
@@ -124,9 +125,7 @@ test('returns none when no branch protection is enabled', async (): Promise<void
       }
     }
     if (route === 'GET /repos/{owner}/{repo}/branches/{branch}/protection') {
-      const error: any = new Error('Branch not protected')
-      error.status = 404
-      throw error
+      throw Object.assign(new Error('Branch not protected'), { status: 404 })
     }
     throw new Error(`Unexpected route: ${route}`)
   })
@@ -135,7 +134,7 @@ test('returns none when no branch protection is enabled', async (): Promise<void
     clonedRepoUri: 'file:///tmp/test',
     exec: async () => ({ exitCode: 0, stderr: '', stdout: '' }),
     fetch: globalThis.fetch,
-    fs: FsPromises as any,
+    fs: FsPromises as unknown as BaseMigrationOptions['fs'],
     githubToken: 'test-token',
     OctokitConstructor: createMockOctokitConstructor(mockOctokit),
     repositoryName: 'test-repo',
@@ -179,7 +178,7 @@ test('uses custom branch name', async (): Promise<void> => {
     clonedRepoUri: 'file:///tmp/test',
     exec: async () => ({ exitCode: 0, stderr: '', stdout: '' }),
     fetch: globalThis.fetch,
-    fs: FsPromises as any,
+    fs: FsPromises as unknown as BaseMigrationOptions['fs'],
     githubToken: 'test-token',
     OctokitConstructor: createMockOctokitConstructor(mockOctokit),
     repositoryName: 'test-repo',
@@ -204,9 +203,9 @@ test('uses custom branch name', async (): Promise<void> => {
 })
 
 test('includes authorization header in requests', async (): Promise<void> => {
-  const requestCalls: Array<{ route: string; options: any }> = []
+  const requestCalls: Array<{ route: string; options: unknown }> = []
 
-  const mockOctokit = createMockOctokit(async (route: string, options: any) => {
+  const mockOctokit = createMockOctokit(async (route: string, options: unknown) => {
     requestCalls.push({ options, route })
 
     if (route === 'GET /repos/{owner}/{repo}/rulesets') {
@@ -215,9 +214,7 @@ test('includes authorization header in requests', async (): Promise<void> => {
       }
     }
     if (route === 'GET /repos/{owner}/{repo}/branches/{branch}/protection') {
-      const error: any = new Error('Branch not protected')
-      error.status = 404
-      throw error
+      throw Object.assign(new Error('Branch not protected'), { status: 404 })
     }
     throw new Error(`Unexpected route: ${route}`)
   })
@@ -226,7 +223,7 @@ test('includes authorization header in requests', async (): Promise<void> => {
     clonedRepoUri: 'file:///tmp/test',
     exec: async () => ({ exitCode: 0, stderr: '', stdout: '' }),
     fetch: globalThis.fetch,
-    fs: FsPromises as any,
+    fs: FsPromises as unknown as BaseMigrationOptions['fs'],
     githubToken: 'secret-token',
     OctokitConstructor: createMockOctokitConstructor(mockOctokit),
     repositoryName: 'test-repo',

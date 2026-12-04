@@ -41,7 +41,7 @@ test('wrapFunction passes through all options', async (): Promise<void> => {
     githubToken?: string
     repositoryName: string
     repositoryOwner: string
-  }): Promise<Record<string, any>> => {
+  }): Promise<Record<string, unknown>> => {
     return { ...options }
   }
 

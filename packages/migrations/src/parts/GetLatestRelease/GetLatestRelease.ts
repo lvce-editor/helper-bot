@@ -14,8 +14,8 @@ export const getLatestRelease = async (octokit: Octokit, owner: string, repo: st
       tag_name: response.data.tag_name,
       target_commitish: response.data.target_commitish,
     }
-  } catch (error: any) {
-    if (error && error.status === 404) {
+  } catch (error) {
+    if (typeof error === 'object' && error !== null && 'status' in error && error.status === 404) {
       // No releases found, try to get latest tag instead
       try {
         const tagsResponse = await octokit.request('GET /repos/{owner}/{repo}/tags', {

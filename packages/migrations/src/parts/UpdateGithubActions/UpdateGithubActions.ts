@@ -1,3 +1,4 @@
+import type { Dirent } from 'node:fs'
 import type { BaseMigrationOptions, MigrationResult } from '../Types/Types.ts'
 import { emptyMigrationResult, getHttpStatusCode } from '../GetHttpStatusCode/GetHttpStatusCode.ts'
 import { normalizePath, resolveUri } from '../UriUtils/UriUtils.ts'
@@ -59,8 +60,8 @@ const getChangedWorkflowFile = async (
       content: updated.endsWith('\n') ? updated : `${updated}\n`,
       path: relativePath,
     }
-  } catch (error: any) {
-    if (error && error.code === 'ENOENT') {
+  } catch (error) {
+    if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT') {
       return undefined
     }
     throw error
@@ -72,13 +73,13 @@ export const updateGithubActions = async (options: Readonly<UpdateGithubActionsO
     const workflowsPath = resolveUri(WORKFLOWS_DIR, options.clonedRepoUri)
 
     // Check if workflows directory exists
-    let entries: any[]
+    let entries: Dirent[]
     try {
       entries = await options.fs.readdir(workflowsPath, {
         withFileTypes: true,
       })
-    } catch (error: any) {
-      if (error && error.code === 'ENOENT') {
+    } catch (error) {
+      if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT') {
         // No workflows directory, nothing to do
         return emptyMigrationResult
       }
@@ -108,7 +109,7 @@ export const updateGithubActions = async (options: Readonly<UpdateGithubActionsO
       status: 'success',
       statusCode: changedFiles.length > 0 ? 201 : 200,
     }
-  } catch (error: any) {
+  } catch (error) {
     const errorResult = {
       errorMessage: error instanceof Error ? error.message : String(error),
       status: 'error' as const,

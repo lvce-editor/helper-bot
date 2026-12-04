@@ -11,13 +11,15 @@ const parseTargetRepository = (targetRepository: string): ParsedTargetRepository
     return undefined
   }
   const [owner, repo] = parts
-  if (!owner || !repo) {
-    return undefined
-  }
-  if (owner.length > 39 || owner.startsWith('-') || owner.endsWith('-')) {
-    return undefined
-  }
-  if (!/^[A-Za-z0-9-]+$/.test(owner) || !/^[A-Za-z0-9._-]+$/.test(repo)) {
+  if (
+    !owner ||
+    !repo ||
+    owner.length > 39 ||
+    owner.startsWith('-') ||
+    owner.endsWith('-') ||
+    !/^[A-Za-z0-9-]+$/.test(owner) ||
+    !/^[A-Za-z0-9._-]+$/.test(repo)
+  ) {
     return undefined
   }
   return {

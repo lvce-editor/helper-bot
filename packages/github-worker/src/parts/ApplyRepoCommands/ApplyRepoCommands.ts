@@ -184,8 +184,8 @@ const getClassicBranchProtection = async (octokit: Readonly<Octokit>, owner: str
       repo,
     })
     return response.data
-  } catch (error: any) {
-    if (error && (error.status === 403 || error.status === 404)) {
+  } catch (error) {
+    if (typeof error === 'object' && error !== null && 'status' in error && (error.status === 403 || error.status === 404)) {
       return null
     }
     throw error

@@ -6,7 +6,7 @@ import { stringifyError } from '../StringifyError/StringifyError.ts'
 export interface MultiMigrationsUpdateNodeVersionOptions extends BaseMigrationOptions {
   readonly baseBranch?: string
   readonly migrationName: string
-  readonly migrationOptions?: Record<string, any>
+  readonly migrationOptions?: Readonly<Record<string, unknown>>
   readonly repositoryNames: readonly string[]
   readonly secret?: string
   readonly serverUrl?: string
@@ -40,7 +40,9 @@ const validateRepositoryNames = (repositoryNames: readonly string[]): string | u
   return undefined
 }
 
-const parseResponseData = (responseText: string): any => {
+type MigrationResponse = string | { readonly error?: string; readonly details?: string; readonly message?: string }
+
+const parseResponseData = (responseText: string): MigrationResponse => {
   try {
     return JSON.parse(responseText)
   } catch {
@@ -48,11 +50,11 @@ const parseResponseData = (responseText: string): any => {
   }
 }
 
-const getSuccessMessage = (responseData: any): string => {
+const getSuccessMessage = (responseData: MigrationResponse): string => {
   return typeof responseData === 'string' ? responseData : responseData.message || 'Success'
 }
 
-const getErrorMessage = (responseData: any, status: number): string => {
+const getErrorMessage = (responseData: MigrationResponse, status: number): string => {
   if (typeof responseData === 'string') {
     return responseData
   }
@@ -64,7 +66,7 @@ const runMigrationRequest = async (
   baseUrl: string,
   endpointSecret: string,
   migrationName: string,
-  migrationOptions: Record<string, any> | undefined,
+  migrationOptions: Readonly<Record<string, unknown>> | undefined,
   repository: string,
 ): Promise<RepositoryResult> => {
   const url = new URL(`/my-app/migrations2/${migrationName}`, baseUrl)

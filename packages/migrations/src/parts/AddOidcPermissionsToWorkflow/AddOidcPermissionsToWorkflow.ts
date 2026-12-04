@@ -12,7 +12,7 @@ const addOidcPermissionsToWorkflowContent = (content: Readonly<string>): string 
 
   // Find the jobs section and add permissions before it
   const lines = content.split('\n')
-  const jobsIndex = lines.findIndex((line) => line.trim().startsWith('jobs:'))
+  const jobsIndex = lines.findIndex((line) => line.trimStart().startsWith('jobs:'))
 
   if (jobsIndex === -1) {
     // If no jobs section found, add permissions at the end of the file

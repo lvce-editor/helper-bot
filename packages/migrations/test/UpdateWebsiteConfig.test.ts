@@ -14,18 +14,18 @@ const getCurrentYear = (): number => {
   return now.getFullYear()
 }
 
-const createMockOctokit = (requestHandler: (route: string, options: any) => Promise<any>): Octokit => {
+const createMockOctokit = (requestHandler: (route: string, options: unknown) => Promise<unknown>): Octokit => {
   return {
     request: requestHandler,
-  } as any
+  } as unknown as Octokit
 }
 
-const createMockOctokitConstructor = (mockOctokit: Octokit): any => {
+const createMockOctokitConstructor = (mockOctokit: Octokit): typeof Octokit => {
   return class {
-    constructor(_options: any) {
+    constructor(_options: unknown) {
       return mockOctokit
     }
-  }
+  } as unknown as typeof Octokit
 }
 
 test('updates both version and currentYear when both are outdated', async () => {
@@ -320,9 +320,7 @@ test('fails when no releases or tags found', async () => {
 
   const mockOctokit = createMockOctokit(async (route: string) => {
     if (route === 'GET /repos/{owner}/{repo}/releases/latest') {
-      const error: any = new Error('Not Found')
-      error.status = 404
-      throw error
+      throw Object.assign(new Error('Not Found'), { status: 404 })
     }
     if (route === 'GET /repos/{owner}/{repo}/tags') {
       return {
@@ -371,9 +369,7 @@ test('handles tag fallback when no releases found', async () => {
   const latestVersion = '1.0.0' // Version without 'v' prefix for config.json
   const mockOctokit = createMockOctokit(async (route: string) => {
     if (route === 'GET /repos/{owner}/{repo}/releases/latest') {
-      const error: any = new Error('Not Found')
-      error.status = 404
-      throw error
+      throw Object.assign(new Error('Not Found'), { status: 404 })
     }
     if (route === 'GET /repos/{owner}/{repo}/tags') {
       return {
@@ -443,9 +439,7 @@ test('handles GitHub API errors gracefully', async () => {
   }
 
   const mockOctokit = createMockOctokit(async () => {
-    const error: any = new Error('GitHub API Error')
-    error.status = 500
-    throw error
+    throw Object.assign(new Error('GitHub API Error'), { status: 500 })
   })
 
   const configPath = resolveUri('packages/website/config.json', clonedRepoUri + '/')

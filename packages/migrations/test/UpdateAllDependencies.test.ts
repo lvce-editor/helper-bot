@@ -1,4 +1,5 @@
 import { test, expect, jest } from '@jest/globals'
+import type { ExecFunction } from '../src/parts/Types/Types.ts'
 import type { MigrationErrorResult } from '../src/parts/Types/Types.ts'
 import { createMockExec } from '../src/parts/CreateMockExec/CreateMockExec.ts'
 import { createMockFs } from '../src/parts/CreateMockFs/CreateMockFs.ts'
@@ -21,19 +22,17 @@ test('runs update-dependencies.sh and detects changed files', async () => {
     },
   })
 
-  const mockExecFn = jest.fn<
-    (file: string, args?: readonly string[], options?: { cwd?: string }) => Promise<{ stdout: string; stderr: string; exitCode: number }>
-  >(async (file, args, options) => {
+  const mockExecFn = jest.fn<ExecFunction>(async (file, args, options) => {
     const cwd = options?.cwd
-    if (file === 'chmod' && args?.[0] === '+x' && args?.[1] === 'scripts/update-dependencies.sh' && cwd === clonedRepoUri) {
+    if (cwd === clonedRepoUri && file === 'chmod' && args?.[0] === '+x' && args?.[1] === 'scripts/update-dependencies.sh') {
       return { exitCode: 0, stderr: '', stdout: '' }
     }
-    if (file === 'bash' && args?.[0] === 'scripts/update-dependencies.sh' && cwd === clonedRepoUri) {
+    if (cwd === clonedRepoUri && file === 'bash' && args?.[0] === 'scripts/update-dependencies.sh') {
       // Simulate script modifying package-lock.json
       await mockFs.writeFile(resolveUri('package-lock.json', clonedRepoUri), '{"lockfileVersion": 3}\n')
       return { exitCode: 0, stderr: '', stdout: '' }
     }
-    if (file === 'git' && args?.[0] === 'status' && args?.[1] === '--porcelain' && cwd === clonedRepoUri) {
+    if (cwd === clonedRepoUri && file === 'git' && args?.[0] === 'status' && args?.[1] === '--porcelain') {
       return { exitCode: 0, stderr: '', stdout: ' M package-lock.json\n' }
     }
     throw new Error(`Unexpected exec call: ${file} ${args?.join(' ')} with cwd ${cwd}`)
@@ -79,17 +78,15 @@ test('returns empty result when no files changed', async () => {
     },
   })
 
-  const mockExecFn = jest.fn<
-    (file: string, args?: readonly string[], options?: { cwd?: string }) => Promise<{ stdout: string; stderr: string; exitCode: number }>
-  >(async (file, args, options) => {
+  const mockExecFn = jest.fn<ExecFunction>(async (file, args, options) => {
     const cwd = options?.cwd
-    if (file === 'chmod' && args?.[0] === '+x' && args?.[1] === 'scripts/update-dependencies.sh' && cwd === clonedRepoUri) {
+    if (cwd === clonedRepoUri && file === 'chmod' && args?.[0] === '+x' && args?.[1] === 'scripts/update-dependencies.sh') {
       return { exitCode: 0, stderr: '', stdout: '' }
     }
-    if (file === 'bash' && args?.[0] === 'scripts/update-dependencies.sh' && cwd === clonedRepoUri) {
+    if (cwd === clonedRepoUri && file === 'bash' && args?.[0] === 'scripts/update-dependencies.sh') {
       return { exitCode: 0, stderr: '', stdout: '' }
     }
-    if (file === 'git' && args?.[0] === 'status' && args?.[1] === '--porcelain' && cwd === clonedRepoUri) {
+    if (cwd === clonedRepoUri && file === 'git' && args?.[0] === 'status' && args?.[1] === '--porcelain') {
       return { exitCode: 0, stderr: '', stdout: '' }
     }
     throw new Error(`Unexpected exec call: ${file} ${args?.join(' ')} with cwd ${cwd}`)
@@ -199,19 +196,17 @@ test('runs update-dependencies.sh when it exists', async () => {
     },
   })
 
-  const mockExecFn = jest.fn<
-    (file: string, args?: readonly string[], options?: { cwd?: string }) => Promise<{ stdout: string; stderr: string; exitCode: number }>
-  >(async (file, args, options) => {
+  const mockExecFn = jest.fn<ExecFunction>(async (file, args, options) => {
     const cwd = options?.cwd
-    if (file === 'chmod' && args?.[0] === '+x' && args?.[1] === 'scripts/update-dependencies.sh' && cwd === clonedRepoUri) {
+    if (cwd === clonedRepoUri && file === 'chmod' && args?.[0] === '+x' && args?.[1] === 'scripts/update-dependencies.sh') {
       return { exitCode: 0, stderr: '', stdout: '' }
     }
-    if (file === 'bash' && args?.[0] === 'scripts/update-dependencies.sh' && cwd === clonedRepoUri) {
+    if (cwd === clonedRepoUri && file === 'bash' && args?.[0] === 'scripts/update-dependencies.sh') {
       // Simulate script modifying a file
       await mockFs.writeFile(resolveUri('updated.txt', clonedRepoUri), 'updated\n')
       return { exitCode: 0, stderr: '', stdout: '' }
     }
-    if (file === 'git' && args?.[0] === 'status' && args?.[1] === '--porcelain' && cwd === clonedRepoUri) {
+    if (cwd === clonedRepoUri && file === 'git' && args?.[0] === 'status' && args?.[1] === '--porcelain') {
       return { exitCode: 0, stderr: '', stdout: ' M updated.txt\n' }
     }
     throw new Error(`Unexpected exec call: ${file} ${args?.join(' ')} with cwd ${cwd}`)
@@ -257,18 +252,13 @@ test('handles update-dependencies.sh failure', async () => {
     },
   })
 
-  const mockExecFn = jest.fn<
-    (file: string, args?: readonly string[], options?: { cwd?: string }) => Promise<{ stdout: string; stderr: string; exitCode: number }>
-  >(async (file, args, options) => {
+  const mockExecFn = jest.fn<ExecFunction>(async (file, args, options) => {
     const cwd = options?.cwd
-    if (file === 'chmod' && args?.[0] === '+x' && args?.[1] === 'scripts/update-dependencies.sh' && cwd === clonedRepoUri) {
+    if (cwd === clonedRepoUri && file === 'chmod' && args?.[0] === '+x' && args?.[1] === 'scripts/update-dependencies.sh') {
       return { exitCode: 0, stderr: '', stdout: '' }
     }
-    if (file === 'bash' && args?.[0] === 'scripts/update-dependencies.sh' && cwd === clonedRepoUri) {
-      const error = new Error('update-dependencies.sh failed')
-      // @ts-ignore
-      error.exitCode = 1
-      throw error
+    if (cwd === clonedRepoUri && file === 'bash' && args?.[0] === 'scripts/update-dependencies.sh') {
+      throw Object.assign(new Error('update-dependencies.sh failed'), { exitCode: 1 })
     }
     throw new Error(`Unexpected exec call: ${file} ${args?.join(' ')} with cwd ${cwd}`)
   })
@@ -306,17 +296,15 @@ test('handles multiple changed files', async () => {
     },
   })
 
-  const mockExecFn = jest.fn<
-    (file: string, args?: readonly string[], options?: { cwd?: string }) => Promise<{ stdout: string; stderr: string; exitCode: number }>
-  >(async (file, args, options) => {
+  const mockExecFn = jest.fn<ExecFunction>(async (file, args, options) => {
     const cwd = options?.cwd
-    if (file === 'chmod' && args?.[0] === '+x' && args?.[1] === 'scripts/update-dependencies.sh' && cwd === clonedRepoUri) {
+    if (cwd === clonedRepoUri && file === 'chmod' && args?.[0] === '+x' && args?.[1] === 'scripts/update-dependencies.sh') {
       return { exitCode: 0, stderr: '', stdout: '' }
     }
-    if (file === 'bash' && args?.[0] === 'scripts/update-dependencies.sh' && cwd === clonedRepoUri) {
+    if (cwd === clonedRepoUri && file === 'bash' && args?.[0] === 'scripts/update-dependencies.sh') {
       return { exitCode: 0, stderr: '', stdout: '' }
     }
-    if (file === 'git' && args?.[0] === 'status' && args?.[1] === '--porcelain' && cwd === clonedRepoUri) {
+    if (cwd === clonedRepoUri && file === 'git' && args?.[0] === 'status' && args?.[1] === '--porcelain') {
       return { exitCode: 0, stderr: '', stdout: ' M file1.ts\n M file2.ts\n' }
     }
     throw new Error(`Unexpected exec call: ${file} ${args?.join(' ')} with cwd ${cwd}`)
@@ -353,17 +341,15 @@ test('skips deleted files', async () => {
     },
   })
 
-  const mockExecFn = jest.fn<
-    (file: string, args?: readonly string[], options?: { cwd?: string }) => Promise<{ stdout: string; stderr: string; exitCode: number }>
-  >(async (file, args, options) => {
+  const mockExecFn = jest.fn<ExecFunction>(async (file, args, options) => {
     const cwd = options?.cwd
-    if (file === 'chmod' && args?.[0] === '+x' && args?.[1] === 'scripts/update-dependencies.sh' && cwd === clonedRepoUri) {
+    if (cwd === clonedRepoUri && file === 'chmod' && args?.[0] === '+x' && args?.[1] === 'scripts/update-dependencies.sh') {
       return { exitCode: 0, stderr: '', stdout: '' }
     }
-    if (file === 'bash' && args?.[0] === 'scripts/update-dependencies.sh' && cwd === clonedRepoUri) {
+    if (cwd === clonedRepoUri && file === 'bash' && args?.[0] === 'scripts/update-dependencies.sh') {
       return { exitCode: 0, stderr: '', stdout: '' }
     }
-    if (file === 'git' && args?.[0] === 'status' && args?.[1] === '--porcelain' && cwd === clonedRepoUri) {
+    if (cwd === clonedRepoUri && file === 'git' && args?.[0] === 'status' && args?.[1] === '--porcelain') {
       // D = deleted, M = modified
       return { exitCode: 0, stderr: '', stdout: ' D deleted.ts\n M file1.ts\n' }
     }
@@ -400,17 +386,15 @@ test('handles added files', async () => {
     },
   })
 
-  const mockExecFn = jest.fn<
-    (file: string, args?: readonly string[], options?: { cwd?: string }) => Promise<{ stdout: string; stderr: string; exitCode: number }>
-  >(async (file, args, options) => {
+  const mockExecFn = jest.fn<ExecFunction>(async (file, args, options) => {
     const cwd = options?.cwd
-    if (file === 'chmod' && args?.[0] === '+x' && args?.[1] === 'scripts/update-dependencies.sh' && cwd === clonedRepoUri) {
+    if (cwd === clonedRepoUri && file === 'chmod' && args?.[0] === '+x' && args?.[1] === 'scripts/update-dependencies.sh') {
       return { exitCode: 0, stderr: '', stdout: '' }
     }
-    if (file === 'bash' && args?.[0] === 'scripts/update-dependencies.sh' && cwd === clonedRepoUri) {
+    if (cwd === clonedRepoUri && file === 'bash' && args?.[0] === 'scripts/update-dependencies.sh') {
       return { exitCode: 0, stderr: '', stdout: '' }
     }
-    if (file === 'git' && args?.[0] === 'status' && args?.[1] === '--porcelain' && cwd === clonedRepoUri) {
+    if (cwd === clonedRepoUri && file === 'git' && args?.[0] === 'status' && args?.[1] === '--porcelain') {
       // A = added
       return { exitCode: 0, stderr: '', stdout: 'A  new-file.ts\n' }
     }
@@ -448,17 +432,15 @@ test('handles untracked files', async () => {
     },
   })
 
-  const mockExecFn = jest.fn<
-    (file: string, args?: readonly string[], options?: { cwd?: string }) => Promise<{ stdout: string; stderr: string; exitCode: number }>
-  >(async (file, args, options) => {
+  const mockExecFn = jest.fn<ExecFunction>(async (file, args, options) => {
     const cwd = options?.cwd
-    if (file === 'chmod' && args?.[0] === '+x' && args?.[1] === 'scripts/update-dependencies.sh' && cwd === clonedRepoUri) {
+    if (cwd === clonedRepoUri && file === 'chmod' && args?.[0] === '+x' && args?.[1] === 'scripts/update-dependencies.sh') {
       return { exitCode: 0, stderr: '', stdout: '' }
     }
-    if (file === 'bash' && args?.[0] === 'scripts/update-dependencies.sh' && cwd === clonedRepoUri) {
+    if (cwd === clonedRepoUri && file === 'bash' && args?.[0] === 'scripts/update-dependencies.sh') {
       return { exitCode: 0, stderr: '', stdout: '' }
     }
-    if (file === 'git' && args?.[0] === 'status' && args?.[1] === '--porcelain' && cwd === clonedRepoUri) {
+    if (cwd === clonedRepoUri && file === 'git' && args?.[0] === 'status' && args?.[1] === '--porcelain') {
       // ?? = untracked
       return { exitCode: 0, stderr: '', stdout: '?? untracked.ts\n' }
     }
@@ -496,17 +478,15 @@ test('handles git status with empty lines', async () => {
     },
   })
 
-  const mockExecFn = jest.fn<
-    (file: string, args?: readonly string[], options?: { cwd?: string }) => Promise<{ stdout: string; stderr: string; exitCode: number }>
-  >(async (file, args, options) => {
+  const mockExecFn = jest.fn<ExecFunction>(async (file, args, options) => {
     const cwd = options?.cwd
-    if (file === 'chmod' && args?.[0] === '+x' && args?.[1] === 'scripts/update-dependencies.sh' && cwd === clonedRepoUri) {
+    if (cwd === clonedRepoUri && file === 'chmod' && args?.[0] === '+x' && args?.[1] === 'scripts/update-dependencies.sh') {
       return { exitCode: 0, stderr: '', stdout: '' }
     }
-    if (file === 'bash' && args?.[0] === 'scripts/update-dependencies.sh' && cwd === clonedRepoUri) {
+    if (cwd === clonedRepoUri && file === 'bash' && args?.[0] === 'scripts/update-dependencies.sh') {
       return { exitCode: 0, stderr: '', stdout: '' }
     }
-    if (file === 'git' && args?.[0] === 'status' && args?.[1] === '--porcelain' && cwd === clonedRepoUri) {
+    if (cwd === clonedRepoUri && file === 'git' && args?.[0] === 'status' && args?.[1] === '--porcelain') {
       // Git status with empty lines
       return { exitCode: 0, stderr: '', stdout: ' M file.ts\n\n  \n' }
     }
@@ -542,17 +522,15 @@ test('handles git status with short lines', async () => {
     },
   })
 
-  const mockExecFn = jest.fn<
-    (file: string, args?: readonly string[], options?: { cwd?: string }) => Promise<{ stdout: string; stderr: string; exitCode: number }>
-  >(async (file, args, options) => {
+  const mockExecFn = jest.fn<ExecFunction>(async (file, args, options) => {
     const cwd = options?.cwd
-    if (file === 'chmod' && args?.[0] === '+x' && args?.[1] === 'scripts/update-dependencies.sh' && cwd === clonedRepoUri) {
+    if (cwd === clonedRepoUri && file === 'chmod' && args?.[0] === '+x' && args?.[1] === 'scripts/update-dependencies.sh') {
       return { exitCode: 0, stderr: '', stdout: '' }
     }
-    if (file === 'bash' && args?.[0] === 'scripts/update-dependencies.sh' && cwd === clonedRepoUri) {
+    if (cwd === clonedRepoUri && file === 'bash' && args?.[0] === 'scripts/update-dependencies.sh') {
       return { exitCode: 0, stderr: '', stdout: '' }
     }
-    if (file === 'git' && args?.[0] === 'status' && args?.[1] === '--porcelain' && cwd === clonedRepoUri) {
+    if (cwd === clonedRepoUri && file === 'git' && args?.[0] === 'status' && args?.[1] === '--porcelain') {
       // Short line (less than 4 characters)
       return { exitCode: 0, stderr: '', stdout: 'X\n' }
     }
@@ -587,17 +565,15 @@ test('handles file read error', async () => {
     },
   })
 
-  const mockExecFn = jest.fn<
-    (file: string, args?: readonly string[], options?: { cwd?: string }) => Promise<{ stdout: string; stderr: string; exitCode: number }>
-  >(async (file, args, options) => {
+  const mockExecFn = jest.fn<ExecFunction>(async (file, args, options) => {
     const cwd = options?.cwd
-    if (file === 'chmod' && args?.[0] === '+x' && args?.[1] === 'scripts/update-dependencies.sh' && cwd === clonedRepoUri) {
+    if (cwd === clonedRepoUri && file === 'chmod' && args?.[0] === '+x' && args?.[1] === 'scripts/update-dependencies.sh') {
       return { exitCode: 0, stderr: '', stdout: '' }
     }
-    if (file === 'bash' && args?.[0] === 'scripts/update-dependencies.sh' && cwd === clonedRepoUri) {
+    if (cwd === clonedRepoUri && file === 'bash' && args?.[0] === 'scripts/update-dependencies.sh') {
       return { exitCode: 0, stderr: '', stdout: '' }
     }
-    if (file === 'git' && args?.[0] === 'status' && args?.[1] === '--porcelain' && cwd === clonedRepoUri) {
+    if (cwd === clonedRepoUri && file === 'git' && args?.[0] === 'status' && args?.[1] === '--porcelain') {
       // Return a file that doesn't exist in mockFs
       return { exitCode: 0, stderr: '', stdout: ' M non-existent.ts\n' }
     }

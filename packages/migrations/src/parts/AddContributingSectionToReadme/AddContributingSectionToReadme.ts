@@ -30,8 +30,8 @@ export const addContributingSectionToReadme = async (options: Readonly<AddContri
     let originalContent = ''
     try {
       originalContent = await options.fs.readFile(fullPath, 'utf8')
-    } catch (error: any) {
-      if (error && error.code === 'ENOENT') {
+    } catch (error) {
+      if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT') {
         return emptyMigrationResult
       }
       throw error

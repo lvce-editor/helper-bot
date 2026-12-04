@@ -1,4 +1,5 @@
 import { expect, jest, test } from '@jest/globals'
+import type { ExecFunction } from '../src/parts/Types/Types.ts'
 import { createMockExec } from '../src/parts/CreateMockExec/CreateMockExec.ts'
 import { createMockFs } from '../src/parts/CreateMockFs/CreateMockFs.ts'
 import { updateStartupBenchmarkVersions } from '../src/parts/UpdateStartupBenchmarkVersions/UpdateStartupBenchmarkVersions.ts'
@@ -15,9 +16,7 @@ test('updates versions.json with the latest 250 server versions', async () => {
       [versionsUri]: oldContent,
     },
   })
-  const execMock = jest.fn<
-    (file: string, args?: readonly string[], options?: Readonly<{ cwd?: string }>) => Promise<{ exitCode: number; stderr: string; stdout: string }>
-  >(async () => {
+  const execMock = jest.fn<ExecFunction>(async () => {
     await fs.writeFile(versionsUri, newContent)
     return { exitCode: 0, stderr: '', stdout: 'Updated versions.json with 250 versions' }
   })

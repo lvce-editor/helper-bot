@@ -1,4 +1,5 @@
 import { test, expect, jest } from '@jest/globals'
+import type { ExecFunction } from '../src/parts/Types/Types.ts'
 import type { MigrationErrorResult } from '../src/parts/Types/Types.ts'
 import { createMockExec } from '../src/parts/CreateMockExec/CreateMockExec.ts'
 import { createMockFs } from '../src/parts/CreateMockFs/CreateMockFs.ts'
@@ -15,9 +16,7 @@ test('updates top-level package-lock.json with npm install --package-lock-only -
     },
   })
 
-  const mockExecFn = jest.fn<
-    (file: string, args?: readonly string[], options?: { cwd?: string }) => Promise<{ stdout: string; stderr: string; exitCode: number }>
-  >(async (file, args, options) => {
+  const mockExecFn = jest.fn<ExecFunction>(async (file, args, options) => {
     if (file === 'npm' && args?.join(' ') === 'install --package-lock-only --ignore-scripts' && options?.cwd === clonedRepoUri) {
       packageLockMissingWhenNpmRan = !(await mockFs.exists(packageLockUri))
       await mockFs.writeFile(packageLockUri, '{"lockfileVersion": 3, "updated": true}\n')
@@ -65,9 +64,7 @@ test('returns empty result when package-lock.json stays unchanged', async () => 
     },
   })
 
-  const mockExecFn = jest.fn<
-    (file: string, args?: readonly string[], options?: { cwd?: string }) => Promise<{ stdout: string; stderr: string; exitCode: number }>
-  >(async (file, args, options) => {
+  const mockExecFn = jest.fn<ExecFunction>(async (file, args, options) => {
     if (file === 'npm' && args?.join(' ') === 'install --package-lock-only --ignore-scripts' && options?.cwd === clonedRepoUri) {
       packageLockMissingWhenNpmRan = !(await mockFs.exists(packageLockUri))
       await mockFs.writeFile(packageLockUri, packageLockContent)

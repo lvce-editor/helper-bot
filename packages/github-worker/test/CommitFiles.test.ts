@@ -28,13 +28,19 @@ test('commits files successfully', async (): Promise<void> => {
         sha: 'base-tree-sha',
       },
     })
-    .post('/repos/test-owner/test-repo/git/trees', (body: any) => {
-      return body.base_tree === 'base-tree-sha' && body.tree.length === 2 && body.tree[0].path === 'file1.txt' && body.tree[1].path === 'file2.txt'
-    })
+    .post(
+      '/repos/test-owner/test-repo/git/trees',
+      (body: {
+        readonly base_tree: string
+        readonly tree: readonly { readonly path: string; readonly mode: string; readonly sha: string | null; readonly type: string }[]
+      }) => {
+        return body.base_tree === 'base-tree-sha' && body.tree.length === 2 && body.tree[0].path === 'file1.txt' && body.tree[1].path === 'file2.txt'
+      },
+    )
     .reply(201, {
       sha: 'new-tree-sha',
     })
-    .post('/repos/test-owner/test-repo/git/commits', (body: any) => {
+    .post('/repos/test-owner/test-repo/git/commits', (body: { readonly message: string; readonly tree: string; readonly parents: readonly string[] }) => {
       return body.message === 'Test commit' && body.tree === 'new-tree-sha' && body.parents[0] === 'base-sha'
     })
     .reply(201, {
@@ -99,9 +105,15 @@ test('handles custom file mode and type', async (): Promise<void> => {
         sha: 'base-tree-sha',
       },
     })
-    .post('/repos/test-owner/test-repo/git/trees', (body: any) => {
-      return body.tree[0].mode === '100644' && body.tree[0].type === 'blob'
-    })
+    .post(
+      '/repos/test-owner/test-repo/git/trees',
+      (body: {
+        readonly base_tree: string
+        readonly tree: readonly { readonly path: string; readonly mode: string; readonly sha: string | null; readonly type: string }[]
+      }) => {
+        return body.tree[0].mode === '100644' && body.tree[0].type === 'blob'
+      },
+    )
     .reply(201, {
       sha: 'new-tree-sha',
     })

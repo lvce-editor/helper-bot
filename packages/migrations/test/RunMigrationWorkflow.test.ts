@@ -2,12 +2,13 @@ import { expect, jest, test } from '@jest/globals'
 import { mkdtemp, readFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
+import type { ReleasePlan } from '../src/parts/PlanOrgReleaseTags/PlanOrgReleaseTags.ts'
 import type { MigrationResult } from '../src/parts/Types/Types.ts'
 
 jest.setTimeout(20_000)
 
-const createInvokeMigration = (calls: Array<[string, Record<string, any>]>) => {
-  return async (migrationId: string, options: Record<string, any>): Promise<MigrationResult> => {
+const createInvokeMigration = (calls: Array<[string, Record<string, unknown>]>) => {
+  return async (migrationId: string, options: Record<string, unknown>): Promise<MigrationResult> => {
     calls.push([migrationId, options])
     return {
       branchName: 'feature/update-website-config',
@@ -44,7 +45,7 @@ const invokeDeletionMigration = async (): Promise<MigrationResult> => {
 
 test('writes a manifest and changed files for a successful migration run', async () => {
   const outputDir = await mkdtemp(join(tmpdir(), 'run-migration-workflow-'))
-  const calls: Array<[string, Record<string, any>]> = []
+  const calls: Array<[string, Record<string, unknown>]> = []
   const invokeMigration = createInvokeMigration(calls)
 
   const { runMigrationWorkflow } = await import('../src/parts/RunMigrationWorkflow/RunMigrationWorkflow.ts')
@@ -220,7 +221,7 @@ test('writes update branch protection checks commands to the manifest', async ()
 
 test('writes dry run metadata to the manifest', async () => {
   const outputDir = await mkdtemp(join(tmpdir(), 'run-migration-workflow-'))
-  const calls: Array<[string, Record<string, any>]> = []
+  const calls: Array<[string, Record<string, unknown>]> = []
   const invokeMigration = createInvokeMigration(calls)
 
   const { runMigrationWorkflow } = await import('../src/parts/RunMigrationWorkflow/RunMigrationWorkflow.ts')
@@ -299,10 +300,10 @@ test('writes release plan repository summary arrays to the manifest', async () =
   expect(manifest.repositoriesToUpgrade).toEqual(['lvce-editor/prettier', 'lvce-editor/git'])
   expect(manifest.repositoriesNotToUpgrade).toEqual(['lvce-editor/theme-ayu'])
   expect(manifest.repositoriesToUpgrade).toEqual(
-    manifest.data.releasePlan.entries.filter((entry: any) => entry.upgrade === true).map((entry: any) => entry.repository),
+    (manifest.data as { readonly releasePlan: ReleasePlan }).releasePlan.entries.filter((entry) => entry.upgrade).map((entry) => entry.repository),
   )
   expect(manifest.repositoriesNotToUpgrade).toEqual(
-    manifest.data.releasePlan.entries.filter((entry: any) => entry.upgrade !== true).map((entry: any) => entry.repository),
+    (manifest.data as { readonly releasePlan: ReleasePlan }).releasePlan.entries.filter((entry) => !entry.upgrade).map((entry) => entry.repository),
   )
 })
 

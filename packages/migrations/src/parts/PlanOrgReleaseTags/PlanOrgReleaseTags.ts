@@ -213,7 +213,7 @@ const getReleaseWorkflowId = async (octokit: Readonly<Octokit>, owner: string, r
       repo,
     })
     const workflows = Array.isArray(response.data.workflows) ? response.data.workflows : []
-    const workflow = workflows.find((item: any) => item.path === RELEASE_WORKFLOW_PATH || item.name === 'release')
+    const workflow = workflows.find((item: { readonly path: string; readonly name: string }) => item.path === RELEASE_WORKFLOW_PATH || item.name === 'release')
     return workflow?.id
   } catch (error) {
     if (isNotFoundError(error)) {
@@ -242,7 +242,7 @@ const getReleaseStatusReason = async (
     workflow_id: workflowId,
   })
   const workflowRuns = Array.isArray(response.data.workflow_runs) ? response.data.workflow_runs : []
-  const run = workflowRuns.find((item: any) => item.head_sha === latestTagSha || item.head_branch === latestTag)
+  const run = workflowRuns.find((item) => item.head_sha === latestTagSha || item.head_branch === latestTag)
   if (!run || run.status !== 'completed' || !run.conclusion) {
     return 'release pending'
   }

@@ -1,4 +1,5 @@
 import { test, expect, jest } from '@jest/globals'
+import type { ExecFunction } from '../src/parts/Types/Types.ts'
 import { createMockExec } from '../src/parts/CreateMockExec/CreateMockExec.ts'
 import { createMockFs } from '../src/parts/CreateMockFs/CreateMockFs.ts'
 import { modernizeTypescript } from '../src/parts/ModernizeTypescript/ModernizeTypescript.ts'
@@ -124,7 +125,7 @@ test('updates typescript to version 6 when current major is lower', async () => 
     },
   })
 
-  const mockExecFn = jest.fn(async (file: string, args?: readonly string[], options?: { cwd?: string }) => {
+  const mockExecFn = jest.fn<ExecFunction>(async (file, args, options) => {
     if (file === 'npm' && args?.join(' ') === 'install typescript@6' && options?.cwd === clonedRepoUri) {
       await mockFs.writeFile(
         packageJsonPath,

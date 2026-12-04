@@ -1,7 +1,8 @@
+import type { PackageManifest } from '../Types/Types.ts'
 export interface UpdatePackageJsonDependenciesOptions {
   latestRpcRegistryVersion: string
   latestRpcVersion: string
-  packageJson: any
+  packageJson: PackageManifest
 }
 
 export const updatePackageJsonDependencies = (options: Readonly<UpdatePackageJsonDependenciesOptions>): boolean => {

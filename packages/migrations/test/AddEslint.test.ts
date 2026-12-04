@@ -1,11 +1,13 @@
 import { test, expect, jest } from '@jest/globals'
+import type { PackageManifest } from '../src/parts/Types/Types.ts'
+import type { ExecFunction } from '../src/parts/Types/Types.ts'
 import { addEslint } from '../src/parts/AddEslint/AddEslint.ts'
 import { createMockExec } from '../src/parts/CreateMockExec/CreateMockExec.ts'
 import { createMockFs } from '../src/parts/CreateMockFs/CreateMockFs.ts'
 import { pathToUri, resolveUri } from '../src/parts/UriUtils/UriUtils.ts'
 
 test('adds eslint and @lvce-editor/eslint-config to devDependencies', async () => {
-  const oldPackageJson: any = {
+  const oldPackageJson: PackageManifest = {
     name: 'test-package',
     version: '1.0.0',
   }
@@ -35,9 +37,7 @@ test('adds eslint and @lvce-editor/eslint-config to devDependencies', async () =
     },
   })
 
-  const mockExecFn = jest.fn<
-    (file: string, args?: readonly string[], options?: { cwd?: string }) => Promise<{ stdout: string; stderr: string; exitCode: number }>
-  >(async (file, args, options) => {
+  const mockExecFn = jest.fn<ExecFunction>(async (file, args, options) => {
     if (file === 'npm' && args?.[0] === 'install') {
       const cwd = options?.cwd
       if (cwd) {
@@ -134,7 +134,7 @@ test('handles missing package.json', async () => {
 })
 
 test('skips if eslint already exists in devDependencies', async () => {
-  const oldPackageJson = {
+  const oldPackageJson: PackageManifest = {
     devDependencies: {
       eslint: '^9.0.0',
     },
@@ -175,7 +175,7 @@ test('skips if eslint already exists in devDependencies', async () => {
 })
 
 test('adds eslint when devDependencies exists but eslint is not present', async () => {
-  const oldPackageJson: any = {
+  const oldPackageJson: PackageManifest = {
     devDependencies: {
       typescript: '^5.0.0',
     },
@@ -208,9 +208,7 @@ test('adds eslint when devDependencies exists but eslint is not present', async 
     },
   })
 
-  const mockExecFn = jest.fn<
-    (file: string, args?: readonly string[], options?: { cwd?: string }) => Promise<{ stdout: string; stderr: string; exitCode: number }>
-  >(async (file, args, options) => {
+  const mockExecFn = jest.fn<ExecFunction>(async (file, args, options) => {
     if (file === 'npm' && args?.[0] === 'install') {
       const cwd = options?.cwd
       if (cwd) {

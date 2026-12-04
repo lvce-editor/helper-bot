@@ -32,8 +32,7 @@ export const compareNodeVersions = (a: string, b: string): number => {
 
 export const getLatestNodeVersion = async (fetchFn: typeof globalThis.fetch): Promise<string> => {
   const response = await fetchFn('https://nodejs.org/dist/index.json')
-  // @ts-ignore
-  const versions: NodeVersion[] = await response.json()
+  const versions = (await response.json()) as readonly NodeVersion[]
   const latestLts = versions.find((version) => version.lts && compareNodeVersions(version.version, config.maxNodeJsVersion) <= 0)
   if (!latestLts) {
     throw new Error(`No LTS version found at or below ${config.maxNodeJsVersion}`)

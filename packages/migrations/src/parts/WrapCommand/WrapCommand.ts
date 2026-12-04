@@ -1,18 +1,16 @@
 import { NodeWorkerRpcParent } from '@lvce-editor/rpc'
-import { constants } from 'node:fs'
+import { constants, type Dirent } from 'node:fs'
 import * as FsPromises from 'node:fs/promises'
-import type { BaseMigrationOptions, ExecFunction, MigrationResult } from '../Types/Types.ts'
+import type { BaseMigrationOptions, ExecFunction, ExecResult, MigrationResult } from '../Types/Types.ts'
 import { cloneRepositoryTmp } from '../CloneRepositoryTmp/CloneRepositoryTmp.ts'
 import { execWorkerUrl, execWorkerUrlDev } from '../ExecWorkerUrl/ExecWorkerUrl.ts'
 import { uriToPath, validateUri } from '../UriUtils/UriUtils.ts'
 
 const workerUrl = process.env.NODE_ENV === 'production' ? execWorkerUrl : execWorkerUrlDev
 
-type FileSystemPath = string | Readonly<Buffer> | Readonly<URL>
-
 interface ExecWorkerRpc {
   [Symbol.asyncDispose](): Promise<void>
-  invoke(method: string, ...params: readonly any[]): Promise<any>
+  invoke<T>(method: string, ...params: readonly unknown[]): Promise<T>
 }
 
 const launchExecWorker = async (): Promise<ExecWorkerRpc> => {
@@ -23,20 +21,16 @@ const launchExecWorker = async (): Promise<ExecWorkerRpc> => {
   })
 
   return {
-    invoke: (method: string, ...params: readonly any[]): Promise<any> => rpc.invoke(method, ...params),
+    invoke: <T>(method: string, ...params: readonly unknown[]): Promise<T> => rpc.invoke(method, ...params),
     async [Symbol.asyncDispose](): Promise<void> {
       await rpc.dispose()
     },
   }
 }
 
-const execWithWorker = async (
-  file: string,
-  args?: readonly string[],
-  options?: Readonly<{ cwd?: string; env?: any }>,
-): Promise<{ exitCode: number; stderr: string; stdout: string }> => {
+const execWithWorker: ExecFunction = async (file, args, options) => {
   await using rpc = await launchExecWorker()
-  const result = await rpc.invoke('Exec.exec', file, args, options)
+  const result = await rpc.invoke<ExecResult>('Exec.exec', file, args, options)
   return result
 }
 
@@ -45,6 +39,11 @@ const wrapExeca = (): ExecFunction => {
 }
 
 const wrapFs = (): typeof FsPromises => {
+  type FileSystemPath = string | Readonly<Buffer> | Readonly<URL>
+  const readdir = FsPromises.readdir as unknown as (
+    path: string,
+    options?: BufferEncoding | { readonly encoding?: BufferEncoding | 'buffer'; readonly recursive?: boolean; readonly withFileTypes?: boolean },
+  ) => Promise<(string | Buffer | Dirent<string | Buffer>)[]>
   return {
     ...FsPromises,
     exists: async (path: FileSystemPath): Promise<boolean> => {
@@ -57,15 +56,15 @@ const wrapFs = (): typeof FsPromises => {
         return false
       }
     },
-    mkdir: async (path: FileSystemPath, options?: any): Promise<string | undefined> => {
+    mkdir: async (path: FileSystemPath, options?: Parameters<typeof FsPromises.mkdir>[1]): Promise<string | undefined> => {
       const uri = validateUri(path, 'mkdir', true)
       const filePath = uriToPath(uri)
       return await FsPromises.mkdir(filePath, options)
     },
-    readdir: async (path: FileSystemPath, options?: any): Promise<string[] | any[]> => {
+    readdir: async (path: FileSystemPath, options?: Parameters<typeof readdir>[1]): ReturnType<typeof readdir> => {
       const uri = validateUri(path, 'readdir', true)
       const filePath = uriToPath(uri)
-      return await FsPromises.readdir(filePath, options)
+      return await readdir(filePath, options)
     },
     readFile: async (path: FileSystemPath, encoding?: BufferEncoding): Promise<string> => {
       const uri = validateUri(path, 'readFile', true)
@@ -76,7 +75,7 @@ const wrapFs = (): typeof FsPromises => {
       }
       return content.toString(encoding ?? 'utf8')
     },
-    rm: async (path: FileSystemPath, options?: any): Promise<void> => {
+    rm: async (path: FileSystemPath, options?: Parameters<typeof FsPromises.rm>[1]): Promise<void> => {
       const uri = validateUri(path, 'rm', true)
       const filePath = uriToPath(uri)
       return await FsPromises.rm(filePath, options)
@@ -159,7 +158,7 @@ export const wrapResponseCommand = (
 }
 
 export interface FunctionOptions {
-  [key: string]: any
+  [key: string]: unknown
   readonly githubToken?: string
   readonly repositoryName: string
   readonly repositoryOwner: string

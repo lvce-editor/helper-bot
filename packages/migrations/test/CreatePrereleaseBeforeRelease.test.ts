@@ -10,7 +10,7 @@ const createMockOptions = (fileExists: boolean, fileContent: string): BaseMigrat
     fs: {
       exists: async () => fileExists,
       readFile: async () => fileContent,
-    } as any,
+    } as unknown as BaseMigrationOptions['fs'],
     repositoryName: 'test-repo',
     repositoryOwner: 'test-owner',
   }

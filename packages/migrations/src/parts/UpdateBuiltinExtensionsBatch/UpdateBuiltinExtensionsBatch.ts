@@ -42,15 +42,15 @@ export const updateBuiltinExtensionsBatch = async (options: Readonly<UpdateBuilt
     let currentContent: string
     try {
       currentContent = await options.fs.readFile(filePath, 'utf8')
-    } catch (error: any) {
-      if (error?.code === 'ENOENT') {
+    } catch (error) {
+      if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT') {
         return emptyMigrationResult
       }
       throw error
     }
 
     const versions = new Map(options.updates.map((update) => [`builtin.${update.repositoryName}`, update.tagName.replace('v', '')]))
-    const builtinExtensions = JSON.parse(currentContent).map((extension: any) => {
+    const builtinExtensions = (JSON.parse(currentContent) as readonly { readonly name: string; readonly version?: string }[]).map((extension) => {
       const version = versions.get(extension.name)
       return version && version !== extension.version ? { ...extension, version } : extension
     })

@@ -36,8 +36,8 @@ export const computeNewNvmrcContent = async (options: Readonly<ComputeNewNvmrcCo
     let currentContent: string
     try {
       currentContent = await options.fs.readFile(nvmrcPath, 'utf8')
-    } catch (error: any) {
-      if (error && error.code === 'ENOENT') {
+    } catch (error) {
+      if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT') {
         return emptyMigrationResult
       }
       throw error

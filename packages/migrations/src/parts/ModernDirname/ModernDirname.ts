@@ -1,3 +1,4 @@
+import type { Dirent } from 'node:fs'
 import type * as FsPromises from 'node:fs/promises'
 import type { BaseMigrationOptions, MigrationResult } from '../Types/Types.ts'
 import { ERROR_CODES } from '../ErrorCodes/ErrorCodes.ts'
@@ -10,13 +11,13 @@ const collectFiles = async (
   dirUri: string,
   fileList: string[] = [],
 ): Promise<string[]> => {
-  let entries: any[]
+  let entries: Dirent[]
   try {
     entries = await fs.readdir(dirUri, {
       withFileTypes: true,
     })
-  } catch (error: any) {
-    if (error && error.code === 'ENOENT') {
+  } catch (error) {
+    if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT') {
       return fileList
     }
     throw error
@@ -134,8 +135,8 @@ export const modernDirname = async (options: Readonly<ModernDirnameOptions>): Pr
             path: relativePath,
           })
         }
-      } catch (error: any) {
-        if (error && error.code === 'ENOENT') {
+      } catch (error) {
+        if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT') {
           continue
         }
         throw error

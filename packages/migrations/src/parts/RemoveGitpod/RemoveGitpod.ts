@@ -48,8 +48,8 @@ const getReadmeChange = async (options: Readonly<RemoveGitpodOptions>): Promise<
   let content: string
   try {
     content = await options.fs.readFile(fullPath, 'utf8')
-  } catch (error: any) {
-    if (error && error.code === 'ENOENT') {
+  } catch (error) {
+    if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT') {
       return undefined
     }
     throw error

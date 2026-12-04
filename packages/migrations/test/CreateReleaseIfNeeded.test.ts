@@ -10,12 +10,12 @@ const clonedRepoUri = pathToUri('/test/repo')
 const mockFs = createMockFs()
 
 const createMockOctokit = (
-  requestHandler: (route: string, options: any) => Promise<any>,
-  createRefHandler?: (ref: string, sha: string) => Promise<any>,
+  requestHandler: (route: string, options: unknown) => Promise<unknown>,
+  createRefHandler?: (ref: string, sha: string) => Promise<unknown>,
 ): Octokit => {
   return {
     git: {
-      createRef: async (params: any) => {
+      createRef: async (params: { readonly ref: string; readonly sha: string }) => {
         if (createRefHandler) {
           return await createRefHandler(params.ref, params.sha)
         }
@@ -28,23 +28,21 @@ const createMockOctokit = (
       },
     },
     request: requestHandler,
-  } as any
+  } as unknown as Octokit
 }
 
-const createMockOctokitConstructor = (mockOctokit: Octokit): any => {
+const createMockOctokitConstructor = (mockOctokit: Octokit): typeof Octokit => {
   return class {
-    constructor(_options: any) {
+    constructor(_options: unknown) {
       return mockOctokit
     }
-  }
+  } as unknown as typeof Octokit
 }
 
 test('returns success when no releases or tags found', async (): Promise<void> => {
   const mockOctokit = createMockOctokit(async (route: string) => {
     if (route === 'GET /repos/{owner}/{repo}/releases/latest') {
-      const error: any = new Error('Not Found')
-      error.status = 404
-      throw error
+      throw Object.assign(new Error('Not Found'), { status: 404 })
     }
     if (route === 'GET /repos/{owner}/{repo}/tags') {
       return {
@@ -323,9 +321,7 @@ test('falls back to tags when no releases exist', async (): Promise<void> => {
   const mockOctokit = createMockOctokit(
     async (route: string) => {
       if (route === 'GET /repos/{owner}/{repo}/releases/latest') {
-        const error: any = new Error('Not Found')
-        error.status = 404
-        throw error
+        throw Object.assign(new Error('Not Found'), { status: 404 })
       }
       if (route === 'GET /repos/{owner}/{repo}/tags') {
         return {
@@ -894,9 +890,7 @@ test('handles compare commits with ahead_by 0', async (): Promise<void> => {
 test('handles tags endpoint returning empty array', async (): Promise<void> => {
   const mockOctokit = createMockOctokit(async (route: string) => {
     if (route === 'GET /repos/{owner}/{repo}/releases/latest') {
-      const error: any = new Error('Not Found')
-      error.status = 404
-      throw error
+      throw Object.assign(new Error('Not Found'), { status: 404 })
     }
     if (route === 'GET /repos/{owner}/{repo}/tags') {
       return {
@@ -925,9 +919,7 @@ test('handles tags endpoint returning empty array', async (): Promise<void> => {
 test('handles tag ref fetch failure', async (): Promise<void> => {
   const mockOctokit = createMockOctokit(async (route: string) => {
     if (route === 'GET /repos/{owner}/{repo}/releases/latest') {
-      const error: any = new Error('Not Found')
-      error.status = 404
-      throw error
+      throw Object.assign(new Error('Not Found'), { status: 404 })
     }
     if (route === 'GET /repos/{owner}/{repo}/tags') {
       return {
@@ -939,9 +931,7 @@ test('handles tag ref fetch failure', async (): Promise<void> => {
       }
     }
     if (route === 'GET /repos/{owner}/{repo}/git/refs/tags/{ref}') {
-      const error: any = new Error('Not Found')
-      error.status = 404
-      throw error
+      throw Object.assign(new Error('Not Found'), { status: 404 })
     }
     throw new Error(`Unexpected route: ${route}`)
   })

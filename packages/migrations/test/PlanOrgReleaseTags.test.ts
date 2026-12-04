@@ -1,17 +1,18 @@
+import type { Octokit } from '@octokit/rest'
 import { expect, test } from '@jest/globals'
 import { planOrgReleaseTags, planOrgReleaseTagsMigration, type ReleasePlan } from '../src/parts/PlanOrgReleaseTags/PlanOrgReleaseTags.ts'
 
-const createMockOctokitConstructor = (request: (route: string, options: any) => Promise<any>): any => {
+const createMockOctokitConstructor = (request: (route: string, options: unknown) => Promise<unknown>): typeof Octokit => {
   return class {
-    request: (route: string, options: any) => Promise<any>
+    request: (route: string, options: unknown) => Promise<unknown>
 
     constructor() {
       this.request = request
     }
-  }
+  } as unknown as typeof Octokit
 }
 
-const createRepo = (name: string, options: Record<string, any> = {}): any => {
+const createRepo = (name: string, options: Record<string, unknown> = {}): unknown => {
   return {
     archived: false,
     default_branch: 'main',
@@ -22,8 +23,8 @@ const createRepo = (name: string, options: Record<string, any> = {}): any => {
   }
 }
 
-const createPlannerRequest = (repo: any, options: Record<string, any> = {}) => {
-  return async (route: string, requestOptions: any = {}): Promise<any> => {
+const createPlannerRequest = (repo: unknown, options: Record<string, unknown> = {}) => {
+  return async (route: string, requestOptions: unknown = {}): Promise<unknown> => {
     if (route === 'GET /orgs/{org}/repos') {
       expect(requestOptions).toMatchObject({
         org: 'lvce-editor',
@@ -56,7 +57,7 @@ const createPlannerRequest = (repo: any, options: Record<string, any> = {}) => {
     }
     if (route === 'GET /repos/{owner}/{repo}/commits') {
       return {
-        data: Array.from({ length: options.recentCommitCount ?? 1 }, (_, index) => ({
+        data: Array.from({ length: (options.recentCommitCount as number | undefined) ?? 1 }, (_, index) => ({
           sha: `recent-${index}`,
         })),
       }
@@ -98,7 +99,7 @@ const createPlannerRequest = (repo: any, options: Record<string, any> = {}) => {
   }
 }
 
-const planExampleRepo = async (options: Record<string, any> = {}): Promise<ReleasePlan> => {
+const planExampleRepo = async (options: Record<string, unknown> = {}): Promise<ReleasePlan> => {
   const repo = createRepo('example')
   const request = createPlannerRequest(repo, options)
   const OctokitConstructor = createMockOctokitConstructor(request)
@@ -108,7 +109,7 @@ const planExampleRepo = async (options: Record<string, any> = {}): Promise<Relea
   })
 }
 
-const requestArchivedDisabledAndForkRepos = async (route: string): Promise<any> => {
+const requestArchivedDisabledAndForkRepos = async (route: string): Promise<unknown> => {
   if (route === 'GET /orgs/{org}/repos') {
     return {
       data: [createRepo('archived', { archived: true }), createRepo('disabled', { disabled: true }), createRepo('forked', { fork: true })],
@@ -148,8 +149,8 @@ test('plans a minor tag upgrade for a repo with recent commits since latest semv
 })
 
 test('lists public lvce-editor repositories', async () => {
-  let listOptions: any
-  const request = async (route: string, options: any): Promise<any> => {
+  let listOptions: unknown
+  const request = async (route: string, options: unknown): Promise<unknown> => {
     if (route === 'GET /orgs/{org}/repos') {
       listOptions = options
       return {

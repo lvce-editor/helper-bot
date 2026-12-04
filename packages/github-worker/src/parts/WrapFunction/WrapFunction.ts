@@ -1,5 +1,4 @@
 export interface FunctionOptions {
-  [key: string]: any
   readonly githubToken: string
   readonly owner: string
   readonly repo: string

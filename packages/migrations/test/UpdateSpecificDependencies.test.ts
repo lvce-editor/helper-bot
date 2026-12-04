@@ -1,4 +1,5 @@
 import { expect, jest, test } from '@jest/globals'
+import type { ExecFunction } from '../src/parts/Types/Types.ts'
 import { createMockExec } from '../src/parts/CreateMockExec/CreateMockExec.ts'
 import { createMockFs } from '../src/parts/CreateMockFs/CreateMockFs.ts'
 import { updateSpecificDependencies } from '../src/parts/UpdateSpecificDependencies/UpdateSpecificDependencies.ts'
@@ -23,9 +24,7 @@ test('updates multiple dependencies in one package folder', async () => {
         ) + '\n',
     },
   })
-  const mockExecFn = jest.fn<
-    (file: string, args?: readonly string[], options?: { cwd?: string }) => Promise<{ stdout: string; stderr: string; exitCode: number }>
-  >(async (file, args, options) => {
+  const mockExecFn = jest.fn<ExecFunction>(async (file, args, options) => {
     expect(file).toBe('npm')
     expect(args).toEqual(['install', '--ignore-scripts', '--prefer-online'])
     expect(options?.cwd).toBe(resolveUri('packages/renderer-worker', clonedRepoUri))
@@ -168,9 +167,7 @@ test('updates multiple package folders', async () => {
         }) + '\n',
     },
   })
-  const mockExecFn = jest.fn<
-    (file: string, args?: readonly string[], options?: { cwd?: string }) => Promise<{ stdout: string; stderr: string; exitCode: number }>
-  >(async (_file, _args, options) => {
+  const mockExecFn = jest.fn<ExecFunction>(async (_file, _args, options) => {
     if (options?.cwd === resolveUri('packages/renderer-worker', clonedRepoUri)) {
       await mockFs.writeFile(resolveUri('packages/renderer-worker/package-lock.json', clonedRepoUri), '{"name":"renderer"}\n')
     }

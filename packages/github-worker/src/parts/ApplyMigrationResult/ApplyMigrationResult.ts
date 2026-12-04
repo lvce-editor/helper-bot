@@ -30,7 +30,7 @@ export interface ApplyMigrationResultOptions {
 export interface ApplyMigrationResultResult {
   readonly branchName: string
   readonly changedFiles: number
-  readonly data?: any
+  readonly data?: unknown
   readonly message: string
   readonly pullRequestNumber?: number
   readonly status: 'success'

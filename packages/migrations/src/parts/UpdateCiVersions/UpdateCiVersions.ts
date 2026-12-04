@@ -45,8 +45,8 @@ const getUpdatedWorkflowFile = async (
       content: updated.endsWith('\n') ? updated : `${updated}\n`,
       path: relativePath,
     }
-  } catch (error: any) {
-    if (error && error.code === 'ENOENT') {
+  } catch (error) {
+    if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT') {
       return undefined
     }
     throw error
@@ -117,7 +117,7 @@ export const updateCiVersions = async (options: Readonly<UpdateCiVersionsOptions
       status: 'success',
       statusCode: changedFiles.length > 0 ? 201 : 200,
     }
-  } catch (error: any) {
+  } catch (error) {
     const errorResult = {
       errorMessage: error instanceof Error ? error.message : String(error),
       status: 'error' as const,

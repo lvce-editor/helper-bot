@@ -24,7 +24,7 @@ test('creates pull request successfully', async (): Promise<void> => {
       node_id: 'PR_node_id_123',
       number: 123,
     })
-    .post('/graphql', (body: any) => {
+    .post('/graphql', (body: { readonly query: string; readonly variables?: unknown }) => {
       return typeof body.query === 'string' && body.query.includes('enablePullRequestAutoMerge')
     })
     .reply(200, {
@@ -91,7 +91,7 @@ test('throws error when graphql fails', async (): Promise<void> => {
       node_id: 'PR_node_id_456',
       number: 456,
     })
-    .post('/graphql', (body: any) => {
+    .post('/graphql', (body: { readonly query: string; readonly variables?: unknown }) => {
       return typeof body.query === 'string' && body.query.includes('enablePullRequestAutoMerge')
     })
     .reply(200, {

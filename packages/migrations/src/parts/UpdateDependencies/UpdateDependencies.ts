@@ -1,3 +1,4 @@
+import type { PackageManifest } from '../Types/Types.ts'
 import type { BaseMigrationOptions, MigrationResult } from '../Types/Types.ts'
 import { ERROR_CODES } from '../ErrorCodes/ErrorCodes.ts'
 import { emptyMigrationResult, getHttpStatusCode } from '../GetHttpStatusCode/GetHttpStatusCode.ts'
@@ -31,12 +32,12 @@ export const updateDependencies = async (options: Readonly<UpdateDependenciesOpt
     const packageJsonPath = resolveUri(options.packageJsonPath, options.clonedRepoUri)
 
     // Read package.json to determine dependency key
-    let oldPackageJson: any
+    let oldPackageJson: PackageManifest
     try {
       const packageJsonContent = await options.fs.readFile(packageJsonPath, 'utf8')
       oldPackageJson = JSON.parse(packageJsonContent)
-    } catch (error: any) {
-      if (error && error.code === 'ENOENT') {
+    } catch (error) {
+      if (typeof error === 'object' && error !== null && 'code' in error && error.code === 'ENOENT') {
         return emptyMigrationResult
       }
       throw error

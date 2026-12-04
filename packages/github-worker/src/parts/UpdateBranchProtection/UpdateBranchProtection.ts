@@ -31,23 +31,52 @@ export interface UpdateBranchProtectionWithOctokitOptions {
   readonly repo: string
 }
 
-const candidatePropNames = ['checks', 'required_checks']
+interface RulesetRule {
+  readonly parameters?: {
+    readonly checks?: readonly unknown[]
+    readonly required_checks?: readonly unknown[]
+    readonly required_status_checks?: { readonly required_checks?: readonly unknown[] }
+    readonly [key: string]: unknown
+  }
+  readonly [key: string]: unknown
+}
+
+interface Ruleset {
+  readonly bypass_actors?: unknown
+  readonly conditions?: unknown
+  readonly enforcement?: string
+  readonly id: number
+  readonly name: string
+  readonly rules?: readonly RulesetRule[]
+  readonly source?: { readonly type: string }
+  readonly target?: string
+}
+
+interface Protection {
+  readonly required_status_checks?: {
+    readonly contexts?: readonly string[]
+    readonly strict?: boolean
+  }
+}
+
+const candidatePropNames = ['checks', 'required_checks'] as const
 
 const isNotFoundError = (error: unknown): boolean => {
   return typeof error === 'object' && error !== null && 'status' in error && error.status === 404
 }
 
-const getRulesetsData = (rulesetsResponse: any): any[] => {
-  if (Array.isArray(rulesetsResponse.data?.data)) {
-    return rulesetsResponse.data.data
+const getRulesetsData = (response: { readonly data: unknown }): readonly Ruleset[] => {
+  const { data } = response as { readonly data: readonly Ruleset[] | { readonly data?: readonly Ruleset[] } }
+  if (Array.isArray(data)) {
+    return data
   }
-  if (Array.isArray(rulesetsResponse.data)) {
-    return rulesetsResponse.data
+  if (data && 'data' in data && Array.isArray(data.data)) {
+    return data.data
   }
   return []
 }
 
-const updateRuleCheck = (check: any, osVersions: UpdateBranchProtectionOptions['osVersions']): { changed: boolean; value: any } => {
+const updateRuleCheck = (check: unknown, osVersions: UpdateBranchProtectionOptions['osVersions']): { changed: boolean; value: unknown } => {
   if (typeof check === 'string') {
     const newContext = updateContextOsVersions(check, osVersions)
     return {
@@ -56,7 +85,7 @@ const updateRuleCheck = (check: any, osVersions: UpdateBranchProtectionOptions['
     }
   }
   if (check && typeof check === 'object' && 'context' in check) {
-    const oldContext = String(check.context)
+    const oldContext = check.context as string
     const newContext = updateContextOsVersions(oldContext, osVersions)
     return {
       changed: newContext !== oldContext,
@@ -69,7 +98,10 @@ const updateRuleCheck = (check: any, osVersions: UpdateBranchProtectionOptions['
   }
 }
 
-const updateCheckCollection = (checks: readonly any[], osVersions: UpdateBranchProtectionOptions['osVersions']): { changed: boolean; values: any[] } => {
+const updateCheckCollection = (
+  checks: readonly unknown[],
+  osVersions: UpdateBranchProtectionOptions['osVersions'],
+): { changed: boolean; values: readonly unknown[] } => {
   let changed = false
   const values = checks.map((check) => {
     const result = updateRuleCheck(check, osVersions)
@@ -79,7 +111,7 @@ const updateCheckCollection = (checks: readonly any[], osVersions: UpdateBranchP
   return { changed, values }
 }
 
-const updateRulesetRule = (rule: any, osVersions: UpdateBranchProtectionOptions['osVersions']): { changed: boolean; rule: any } => {
+const updateRulesetRule = (rule: RulesetRule, osVersions: UpdateBranchProtectionOptions['osVersions']): { changed: boolean; rule: RulesetRule } => {
   const parameters = rule && rule.parameters ? rule.parameters : undefined
   if (!parameters) {
     return {
@@ -125,7 +157,7 @@ const updateRulesetRule = (rule: any, osVersions: UpdateBranchProtectionOptions[
   }
 }
 
-const patchRuleset = async (octokit: Readonly<Octokit>, owner: string, repo: string, ruleset: any, newRules: readonly any[]): Promise<void> => {
+const patchRuleset = async (octokit: Readonly<Octokit>, owner: string, repo: string, ruleset: Ruleset, newRules: readonly RulesetRule[]): Promise<void> => {
   const commonPayload = {
     bypass_actors: ruleset.bypass_actors,
     conditions: ruleset.conditions,
@@ -179,20 +211,19 @@ const updateBranchRulesetsRequiredChecks = async (
   }
 
   // Fetch repository rulesets (branch rules)
-  let rulesetsResponse: any
+  let rulesetsResponse: { readonly data: unknown }
   try {
     rulesetsResponse = await octokit.request('GET /repos/{owner}/{repo}/rulesets', {
       includes_parents: true,
       owner,
       repo,
     })
-  } catch (error: any) {
+  } catch (error) {
     // If rulesets are not enabled or API not available, skip silently on 404
-    // @ts-ignore
-    if (error && error.status === 404) {
+    if (isNotFoundError(error)) {
       return 0
     }
-    throw new VError(error as Error, `failed to list rulesets for ${owner}/${repo}`)
+    throw new VError(error, `failed to list rulesets for ${owner}/${repo}`)
   }
 
   const rulesets = getRulesetsData(rulesetsResponse)
@@ -201,7 +232,7 @@ const updateBranchRulesetsRequiredChecks = async (
   for (const ruleset of rulesets) {
     const originalRules = Array.isArray(ruleset.rules) ? ruleset.rules : []
     let rulesChanged = false
-    const newRules = originalRules.map((rule: any) => {
+    const newRules = originalRules.map((rule: RulesetRule) => {
       const result = updateRulesetRule(rule, osVersions)
       rulesChanged ||= result.changed
       return result.rule
@@ -239,28 +270,29 @@ const updateClassicBranchProtectionRequiredChecks = async (
   }
 
   // Try to fetch existing required status checks; if branch protection is not enabled, skip
-  let protection: any
+  let protection: { readonly data: unknown }
   try {
     protection = await octokit.request('GET /repos/{owner}/{repo}/branches/{branch}/protection', {
       branch,
       owner,
       repo,
     })
-  } catch (error: any) {
+  } catch (error) {
     if (isNotFoundError(error)) {
       return false
     }
-    throw new VError(error as Error, `failed to get branch protection for ${owner}/${repo}@${branch}`)
+    throw new VError(error, `failed to get branch protection for ${owner}/${repo}@${branch}`)
   }
 
   // Handle nested data structure from Octokit
-  const protectionData = protection?.data?.data ?? protection?.data
+  const data = protection?.data as (Protection & { readonly data?: Protection }) | undefined
+  const protectionData = data?.data ?? data
   const statusChecks = protectionData && protectionData.required_status_checks ? protectionData.required_status_checks : undefined
   if (!statusChecks) {
     return false
   }
   const strict: boolean = Boolean(statusChecks.strict)
-  const contexts: string[] = Array.isArray(statusChecks.contexts) ? statusChecks.contexts : []
+  const contexts: readonly string[] = Array.isArray(statusChecks.contexts) ? statusChecks.contexts : []
   const newContexts = contexts.map((c: string) => updateContextOsVersions(c, osVersions))
   const changed = JSON.stringify(newContexts) !== JSON.stringify(contexts)
   if (!changed) {
@@ -270,6 +302,7 @@ const updateClassicBranchProtectionRequiredChecks = async (
   try {
     await octokit.request('PATCH /repos/{owner}/{repo}/branches/{branch}/protection/required_status_checks', {
       branch,
+      // eslint-disable-next-line @typescript-eslint/no-deprecated -- The classic branch protection endpoint keeps its existing context-only contract.
       contexts: newContexts,
       owner,
       repo,
@@ -325,7 +358,7 @@ export const updateBranchProtectionWithOctokit = async (
           owner,
           repo,
         })
-      } catch (error: any) {
+      } catch (error) {
         if (!isNotFoundError(error)) {
           throw error
         }
