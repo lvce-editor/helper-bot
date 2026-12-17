@@ -16,8 +16,8 @@ export const exec = async (
   Assert.string(file)
   Assert.array(args)
   Assert.object(options)
-  const cwd = options?.cwd ? uriToPath(options.cwd) : undefined
-  const extraEnv = options?.env || {}
+  const cwd = options.cwd ? uriToPath(options.cwd) : undefined
+  const extraEnv = options.env || {}
   const env = {
     ...process.env,
     ...extraEnv,

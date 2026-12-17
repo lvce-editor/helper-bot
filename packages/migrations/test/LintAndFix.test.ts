@@ -71,7 +71,7 @@ test('installs eslint and runs eslint --fix', async () => {
 
   const mockExecFn = jest.fn<ExecFunction>(async (file, args, options) => {
     const cwd = options?.cwd
-    if (cwd === clonedRepoUri && file === 'npm' && args?.[0] === 'install' && args?.[1] === '--save-dev') {
+    if (cwd === clonedRepoUri && file === 'npm' && args?.[0] === 'install' && args[1] === '--save-dev') {
       const updatedPackageJson = {
         ...oldPackageJson,
         devDependencies: {
@@ -92,7 +92,7 @@ test('installs eslint and runs eslint --fix', async () => {
       await mockFs.writeFile(resolveUri('src/test.ts', clonedRepoUri), fixedFileContent)
       return { exitCode: 0, stderr: '', stdout: '' }
     }
-    if (cwd === clonedRepoUri && file === 'git' && args?.[0] === 'status' && args?.[1] === '--porcelain') {
+    if (cwd === clonedRepoUri && file === 'git' && args?.[0] === 'status' && args[1] === '--porcelain') {
       // Return Git status output showing modified file
       return { exitCode: 0, stderr: '', stdout: ' M src/test.ts\n' }
     }
@@ -189,7 +189,7 @@ test('handles case when no files need fixing', async () => {
 
   const mockExecFn = jest.fn<ExecFunction>(async (file, args, options) => {
     const cwd = options?.cwd
-    if (cwd === clonedRepoUri && file === 'npm' && args?.[0] === 'install' && args?.[1] === '--save-dev') {
+    if (cwd === clonedRepoUri && file === 'npm' && args?.[0] === 'install' && args[1] === '--save-dev') {
       const updatedPackageJson = {
         ...oldPackageJson,
         devDependencies: {
@@ -209,7 +209,7 @@ test('handles case when no files need fixing', async () => {
       // ESLint doesn't change the file
       return { exitCode: 0, stderr: '', stdout: '' }
     }
-    if (cwd === clonedRepoUri && file === 'git' && args?.[0] === 'status' && args?.[1] === '--porcelain') {
+    if (cwd === clonedRepoUri && file === 'git' && args?.[0] === 'status' && args[1] === '--porcelain') {
       // No files changed
       return { exitCode: 0, stderr: '', stdout: '' }
     }
@@ -280,7 +280,7 @@ test('skips eslint installation when @lvce-editor/eslint-config is already at la
 
   const mockExecFn = jest.fn<ExecFunction>(async (file, args, options) => {
     const cwd = options?.cwd
-    if (cwd === clonedRepoUri && file === 'npm' && args?.[0] === 'install' && args?.[1] === '--save-dev') {
+    if (cwd === clonedRepoUri && file === 'npm' && args?.[0] === 'install' && args[1] === '--save-dev') {
       throw new Error('npm install should not be called when @lvce-editor/eslint-config is already at latest version')
     }
     if (cwd === clonedRepoUri && file === 'npm' && args?.[0] === 'ci') {
@@ -336,7 +336,7 @@ test('skips eslint installation when @lvce-editor/eslint-config is already at la
 
   const mockExecFn = jest.fn<ExecFunction>(async (file, args, options) => {
     const cwd = options?.cwd
-    if (cwd === clonedRepoUri && file === 'npm' && args?.[0] === 'install' && args?.[1] === '--save-dev') {
+    if (cwd === clonedRepoUri && file === 'npm' && args?.[0] === 'install' && args[1] === '--save-dev') {
       throw new Error('npm install should not be called when @lvce-editor/eslint-config is already at latest version')
     }
     if (cwd === clonedRepoUri && file === 'npm' && args?.[0] === 'ci') {
@@ -411,7 +411,7 @@ test('skips eslint installation when @lvce-editor/eslint-config is already at la
 
   const mockExecFn = jest.fn<ExecFunction>(async (file, args, options) => {
     const cwd = options?.cwd
-    if (cwd === clonedRepoUri && file === 'npm' && args?.[0] === 'install' && args?.[1] === '--save-dev') {
+    if (cwd === clonedRepoUri && file === 'npm' && args?.[0] === 'install' && args[1] === '--save-dev') {
       throw new Error('npm install should not be called when @lvce-editor/eslint-config is already at latest version')
     }
     if (cwd === clonedRepoUri && file === 'npm' && args?.[0] === 'ci') {
@@ -487,10 +487,10 @@ test('runs eslint fix when force option is set even if eslint config is already 
 
   const mockExecFn = jest.fn<ExecFunction>(async (file, args, options) => {
     const cwd = options?.cwd
-    if (cwd === clonedRepoUri && file === 'npm' && args?.[0] === 'ci' && args?.[1] === '--ignore-scripts') {
+    if (cwd === clonedRepoUri && file === 'npm' && args?.[0] === 'ci' && args[1] === '--ignore-scripts') {
       return { exitCode: 0, stderr: '', stdout: '' }
     }
-    if (cwd === clonedRepoUri && file === 'npm' && args?.[0] === 'run' && args?.[1] === 'postinstall') {
+    if (cwd === clonedRepoUri && file === 'npm' && args?.[0] === 'run' && args[1] === 'postinstall') {
       return { exitCode: 0, stderr: '', stdout: '' }
     }
     if (cwd === clonedRepoUri && file === 'npx' && args?.[0] === 'eslint') {
@@ -498,7 +498,7 @@ test('runs eslint fix when force option is set even if eslint config is already 
       await mockFs.writeFile(resolveUri('src/test.ts', clonedRepoUri), fixedFileContent)
       return { exitCode: 0, stderr: '', stdout: '' }
     }
-    if (cwd === clonedRepoUri && file === 'git' && args?.[0] === 'status' && args?.[1] === '--porcelain') {
+    if (cwd === clonedRepoUri && file === 'git' && args?.[0] === 'status' && args[1] === '--porcelain') {
       // Return Git status output showing modified file
       return { exitCode: 0, stderr: '', stdout: ' M src/test.ts\n' }
     }
@@ -586,8 +586,8 @@ test('upgrades @lvce-editor/eslint-config to latest version when outdated', asyn
       cwd === clonedRepoUri &&
       file === 'npm' &&
       args?.[0] === 'install' &&
-      args?.[1] === '--save-dev' &&
-      args?.[2] === '@lvce-editor/eslint-config@4.3.0'
+      args[1] === '--save-dev' &&
+      args[2] === '@lvce-editor/eslint-config@4.3.0'
     ) {
       // Simulate upgrading @lvce-editor/eslint-config
       const updatedPackageJson = {
@@ -605,7 +605,7 @@ test('upgrades @lvce-editor/eslint-config to latest version when outdated', asyn
       await mockFs.writeFile(resolveUri('src/test.ts', clonedRepoUri), fixedFileContent)
       return { exitCode: 0, stderr: '', stdout: '' }
     }
-    if (cwd === clonedRepoUri && file === 'git' && args?.[0] === 'status' && args?.[1] === '--porcelain') {
+    if (cwd === clonedRepoUri && file === 'git' && args?.[0] === 'status' && args[1] === '--porcelain') {
       // Return Git status output showing modified files
       return { exitCode: 0, stderr: '', stdout: ' M package.json\n M src/test.ts\n' }
     }
@@ -739,8 +739,8 @@ test('installs @lvce-editor/eslint-config at latest version when not installed',
       cwd === clonedRepoUri &&
       file === 'npm' &&
       args?.[0] === 'install' &&
-      args?.[1] === '--save-dev' &&
-      args?.[2] === '@lvce-editor/eslint-config@4.3.0'
+      args[1] === '--save-dev' &&
+      args[2] === '@lvce-editor/eslint-config@4.3.0'
     ) {
       // Simulate installing @lvce-editor/eslint-config
       const updatedPackageJson = {
@@ -758,7 +758,7 @@ test('installs @lvce-editor/eslint-config at latest version when not installed',
       await mockFs.writeFile(resolveUri('src/test.ts', clonedRepoUri), fixedFileContent)
       return { exitCode: 0, stderr: '', stdout: '' }
     }
-    if (cwd === clonedRepoUri && file === 'git' && args?.[0] === 'status' && args?.[1] === '--porcelain') {
+    if (cwd === clonedRepoUri && file === 'git' && args?.[0] === 'status' && args[1] === '--porcelain') {
       // Return Git status output showing modified files
       return { exitCode: 0, stderr: '', stdout: ' M package.json\n M src/test.ts\n' }
     }

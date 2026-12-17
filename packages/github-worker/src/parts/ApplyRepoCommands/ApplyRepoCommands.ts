@@ -206,6 +206,7 @@ const createRuleset = async (octokit: Readonly<Octokit>, owner: string, repo: st
     owner,
     repo,
   })
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- runtime guard: GitHub can answer with a status other than the one in the typed spec.
   if (response.status !== 201) {
     throw new Error(`Failed to create ruleset: ${response.status} - ${JSON.stringify(response.data)}`)
   }
@@ -220,6 +221,7 @@ const deleteClassicBranchProtection = async (octokit: Readonly<Octokit>, owner: 
     owner,
     repo,
   })
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- runtime guard: GitHub can answer with a status other than the one in the typed spec.
   if (response.status !== 204) {
     throw new Error(`Failed to delete classic branch protection: ${response.status} - ${JSON.stringify(response.data)}`)
   }
@@ -253,6 +255,7 @@ export const applyRepoCommands = async (
       await applyModernizeBranchProtection(octokit, owner, repo, repoCommand.branch)
       continue
     }
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- repo commands come from migration results over HTTP; skip unknown command types.
     if (repoCommand.type === 'update-branch-protection-checks') {
       await updateBranchProtectionWithOctokit({
         branch: repoCommand.branch,

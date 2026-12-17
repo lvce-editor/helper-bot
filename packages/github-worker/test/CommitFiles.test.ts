@@ -176,7 +176,7 @@ test('throws error when branch not found', async (): Promise<void> => {
       owner: 'test-owner',
       repo: 'test-repo',
     }),
-  ).rejects.toThrow()
+  ).rejects.toThrow('Not Found')
 
   expect(scope.isDone()).toBe(true)
 })

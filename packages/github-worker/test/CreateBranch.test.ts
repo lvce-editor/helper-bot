@@ -79,7 +79,7 @@ test('throws error when base branch not found', async (): Promise<void> => {
       owner: 'test-owner',
       repo: 'test-repo',
     }),
-  ).rejects.toThrow()
+  ).rejects.toThrow('failed to get base ref heads/nonexistent for test-owner/test-repo')
 
   expect(scope.isDone()).toBe(true)
 })
@@ -108,7 +108,7 @@ test('throws error when branch creation fails', async (): Promise<void> => {
       owner: 'test-owner',
       repo: 'test-repo',
     }),
-  ).rejects.toThrow()
+  ).rejects.toThrow('failed to create branch new-branch for test-owner/test-repo')
 
   expect(scope.isDone()).toBe(true)
 })

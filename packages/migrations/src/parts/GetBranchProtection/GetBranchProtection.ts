@@ -21,7 +21,7 @@ export const getBranchProtection = async (options: GetBranchProtectionOptions): 
   try {
     // Try to get rulesets first (new branch protection)
     const rulesets = await getBranchRulesets(repositoryOwner, repositoryName, octokit)
-    if (rulesets && rulesets.length > 0) {
+    if (rulesets.length > 0) {
       return {
         changedFiles: [],
         data: {

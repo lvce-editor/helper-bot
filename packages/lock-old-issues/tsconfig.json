@@ -1,5 +1,7 @@
 {
   "compilerOptions": {
+    "libReplacement": false,
+    "noFallthroughCasesInSwitch": true,
     "lib": ["esnext"],
     "allowImportingTsExtensions": true,
     "checkJs": true,
