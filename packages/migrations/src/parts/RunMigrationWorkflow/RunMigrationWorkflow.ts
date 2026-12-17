@@ -59,7 +59,11 @@ const writeManifest = async (outputDir: string, manifest: Readonly<ArtifactManif
   await writeFile(manifestPath, JSON.stringify(manifest, null, 2) + '\n')
 }
 
-const getInvocationOptions = (targetRepository: string, migrationOptionsJson: string | undefined, githubToken: string | undefined): Record<string, unknown> => {
+const getInvocationOptions = (
+  targetRepository: string,
+  migrationOptionsJson: string | undefined,
+  githubToken: string | undefined,
+): Record<string, unknown> => {
   const { owner: repositoryOwner, repo: repositoryName } = assertAllowedTargetRepository(targetRepository)
   const parsedOptions = migrationOptionsJson ? JSON.parse(migrationOptionsJson) : {}
   return {
@@ -71,7 +75,7 @@ const getInvocationOptions = (targetRepository: string, migrationOptionsJson: st
 }
 
 const invokeMigrationCommand = async (migrationId: string, options: Record<string, unknown>): Promise<MigrationResult> => {
-  const command = (commandMap as unknown as Record<string, (options: Record<string, unknown>) => Promise<unknown>>)[migrationId]
+  const command = (commandMap as unknown as Record<string, ((options: Record<string, unknown>) => Promise<unknown>) | undefined>)[migrationId]
   if (!command) {
     throw new Error(`Unknown migration command: ${migrationId}`)
   }
@@ -115,7 +119,7 @@ const toManifest = (options: Readonly<RunMigrationWorkflowOptions>, result: Read
     ...('errorMessage' in result && result.errorMessage && { errorMessage: result.errorMessage }),
     migrationId: options.migrationId,
     ...('pullRequestTitle' in result && result.pullRequestTitle && { pullRequestTitle: result.pullRequestTitle }),
-    ...('repoCommands' in result && result.repoCommands && { repoCommands: result.repoCommands }),
+    ...('repoCommands' in result && { repoCommands: result.repoCommands }),
     requestId: options.requestId,
     status: result.status,
     targetRepository: options.targetRepository,

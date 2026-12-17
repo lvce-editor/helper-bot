@@ -26,7 +26,11 @@ export const createHandleConfigChecksCompleted =
     }
     for (const associated of run.pull_requests || []) {
       const target = `${repository.owner.login}/${repository.name}`
-      const { data: pr } = await context.octokit.rest.pulls.get({ owner: repository.owner.login, repo: repository.name, pull_number: associated.number })
+      const { data: pr } = await context.octokit.rest.pulls.get({
+        owner: repository.owner.login,
+        repo: repository.name,
+        pull_number: associated.number,
+      })
       if (
         !isTrustedAuthor(pr.user) ||
         pr.state !== 'open' ||

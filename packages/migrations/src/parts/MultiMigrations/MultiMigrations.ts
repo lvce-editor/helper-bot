@@ -26,7 +26,8 @@ interface MultiMigrationsUpdateNodeVersionData {
   readonly total: number
 }
 
-const validateRepositoryNames = (repositoryNames: readonly string[]): string | undefined => {
+// repositoryNames comes from the request body and may be missing.
+const validateRepositoryNames = (repositoryNames: readonly string[] | undefined): string | undefined => {
   if (!repositoryNames || repositoryNames.length === 0) {
     return 'repositoryNames is required and must be a non-empty array'
   }

@@ -99,7 +99,14 @@ test('adds, updates and removes managed labels without touching unmanaged labels
 test('preflights every resource conflict before allowing any administrative write', async () => {
   const { octokit, createLabel } = fixture([{ ...label, description: 'external change' }])
   await expect(
-    planResources(octokit, 'lvce-editor', 'about-view', { labels: [label] }, { labels: [{ name: 'new', color: 'abcdef', description: '' }] }, permissions),
+    planResources(
+      octokit,
+      'lvce-editor',
+      'about-view',
+      { labels: [label] },
+      { labels: [{ name: 'new', color: 'abcdef', description: '' }] },
+      permissions,
+    ),
   ).rejects.toThrow('conflicts')
   expect(createLabel).not.toHaveBeenCalled()
 })
@@ -128,9 +135,9 @@ test('topics are an explicit complete set; ordering is irrelevant and conflicts 
   const replaceAllTopics = jest.fn<() => Promise<any>>()
   const getAllTopics = jest.fn<() => Promise<any>>().mockResolvedValue({ data: { names: ['editor', 'about'] } })
   const octokit: any = { rest: { repos: { getAllTopics, replaceAllTopics } } }
-  expect(await planResources(octokit, 'lvce-editor', 'about-view', { topics: ['about', 'editor'] }, { topics: ['editor', 'about'] }, permissions)).toHaveLength(
-    0,
-  )
+  expect(
+    await planResources(octokit, 'lvce-editor', 'about-view', { topics: ['about', 'editor'] }, { topics: ['editor', 'about'] }, permissions),
+  ).toHaveLength(0)
   const writes = await planResources(octokit, 'lvce-editor', 'about-view', { topics: ['about', 'editor'] }, { topics: ['editor'] }, permissions)
   getAllTopics.mockResolvedValue({ data: { names: ['editor'] } })
   await writes[0]()
@@ -155,10 +162,18 @@ test('milestones use their stable numeric API identity and include closed milest
 })
 
 test('environment API responses normalize reviewer identities and preserve unmanaged environments', async () => {
-  const environment = { name: 'pilot', wait_timer: 0, reviewers: [{ type: 'User', id: 7 }], prevent_self_review: true, deployment_branch_policy: null }
+  const environment = {
+    name: 'pilot',
+    wait_timer: 0,
+    reviewers: [{ type: 'User', id: 7 }],
+    prevent_self_review: true,
+    deployment_branch_policy: null,
+  }
   const response = {
     name: 'pilot',
-    protection_rules: [{ type: 'required_reviewers', reviewers: [{ type: 'User', reviewer: { id: 7, login: 'person' } }], prevent_self_review: true }],
+    protection_rules: [
+      { type: 'required_reviewers', reviewers: [{ type: 'User', reviewer: { id: 7, login: 'person' } }], prevent_self_review: true },
+    ],
     deployment_branch_policy: null,
   }
   const createOrUpdateEnvironment = jest.fn<() => Promise<any>>().mockResolvedValue({})
@@ -170,7 +185,9 @@ test('environment API responses normalize reviewer identities and preserve unman
   await writes[0]()
   const { name, ...settings } = environment
   expect(createOrUpdateEnvironment).toHaveBeenCalledWith({ owner: 'lvce-editor', repo: 'about-view', environment_name: name, ...settings })
-  expect(await planResources(octokit, 'lvce-editor', 'about-view', { environments: [] }, { environments: [environment] }, permissions)).toHaveLength(0)
+  expect(await planResources(octokit, 'lvce-editor', 'about-view', { environments: [] }, { environments: [environment] }, permissions)).toHaveLength(
+    0,
+  )
 })
 
 test('pending collaborator invitations block before any changes', async () => {
@@ -212,10 +229,17 @@ test('team grants require members permission and normalize API roles', async () 
     .mockResolvedValueOnce([{ slug: 'core', permission: 'push' }])
     .mockResolvedValueOnce([{ slug: 'core', permission: 'admin' }])
   const octokit: any = { paginate, rest: { teams: { addOrUpdateRepoPermissionsInOrg } } }
-  await expect(planResources(octokit, 'lvce-editor', 'about-view', { teams: [item] }, { teams: [item] }, { administration: 'write' })).rejects.toThrow(
-    'members: read',
+  await expect(
+    planResources(octokit, 'lvce-editor', 'about-view', { teams: [item] }, { teams: [item] }, { administration: 'write' }),
+  ).rejects.toThrow('members: read')
+  const writes = await planResources(
+    octokit,
+    'lvce-editor',
+    'about-view',
+    { teams: [item] },
+    { teams: [{ ...item, permission: 'admin' }] },
+    permissions,
   )
-  const writes = await planResources(octokit, 'lvce-editor', 'about-view', { teams: [item] }, { teams: [{ ...item, permission: 'admin' }] }, permissions)
   await writes[0]()
   expect(addOrUpdateRepoPermissionsInOrg).toHaveBeenCalledWith({
     org: 'lvce-editor',

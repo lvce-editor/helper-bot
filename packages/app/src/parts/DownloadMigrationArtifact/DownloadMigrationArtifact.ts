@@ -171,7 +171,9 @@ export const getChangedFiles = async (artifactRoot: string, manifest: ArtifactMa
   return changedFiles
 }
 
-export const downloadMigrationArtifact = async (options: Readonly<DownloadMigrationArtifactOptions>): Promise<DownloadMigrationArtifactResult | undefined> => {
+export const downloadMigrationArtifact = async (
+  options: Readonly<DownloadMigrationArtifactOptions>,
+): Promise<DownloadMigrationArtifactResult | undefined> => {
   const logger = options.logger
   logger?.info(`[DownloadMigrationArtifact] listing artifacts for run ${options.runId}`)
   const artifacts: any = await withTimeout(
@@ -224,7 +226,9 @@ export const downloadMigrationArtifact = async (options: Readonly<DownloadMigrat
     const manifestPath = join(extractDir, 'manifest.json')
     const manifestContent = await readFile(manifestPath, 'utf8')
     const manifest: ArtifactManifest = JSON.parse(manifestContent)
-    logger?.info(`[DownloadMigrationArtifact] read manifest for ${manifest.targetRepository || manifest.artifactKind || 'unknown'} ${manifest.migrationId}`)
+    logger?.info(
+      `[DownloadMigrationArtifact] read manifest for ${manifest.targetRepository || manifest.artifactKind || 'unknown'} ${manifest.migrationId}`,
+    )
     const changedFiles = await getChangedFiles(extractDir, manifest)
     logger?.info(`[DownloadMigrationArtifact] read ${changedFiles.length} changed files from artifact ${artifact.id}`)
     return {

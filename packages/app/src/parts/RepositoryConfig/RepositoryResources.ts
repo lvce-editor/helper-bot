@@ -183,7 +183,8 @@ export const planResources = async (
   if (desired.pages !== undefined) requirePermission(granted, 'pages')
   const writes: (() => Promise<unknown>)[] = []
   if (desired.pages !== undefined) writes.push(...(await planPages(octokit, owner, repo, base.pages!, desired.pages)))
-  if (desired.rulesets !== undefined) writes.push(...(await planRulesets(octokit, owner, repo, base.rulesets || [], desired.rulesets, desired.rulesetId)))
+  if (desired.rulesets !== undefined)
+    writes.push(...(await planRulesets(octokit, owner, repo, base.rulesets || [], desired.rulesets, desired.rulesetId)))
   if (desired.topics !== undefined) {
     const { data } = await octokit.rest.repos.getAllTopics({ owner, repo })
     snapshot(data.names, base.topics, desired.topics, 'topics')

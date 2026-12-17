@@ -15,7 +15,7 @@ export const getHttpStatusCode = (migrationResult: MigrationResultWithoutStatusC
     return statusCode
   }
   const successResult: MigrationSuccessResultWithoutStatusCode = migrationResult
-  return successResult.changedFiles && successResult.changedFiles.length > 0 ? 201 : 200
+  return successResult.changedFiles.length > 0 ? 201 : 200
 }
 
 export const createMigrationResult = (result: MigrationResultWithoutStatusCode): MigrationResult => {

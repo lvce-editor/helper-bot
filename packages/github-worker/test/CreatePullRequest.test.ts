@@ -75,7 +75,7 @@ test('throws error when PR creation fails', async (): Promise<void> => {
       repo: 'test-repo',
       title: 'Test PR',
     }),
-  ).rejects.toThrow()
+  ).rejects.toThrow('failed to open pull request from feature-branch to main in test-owner/test-repo')
 
   expect(scope.isDone()).toBe(true)
 })
@@ -111,7 +111,7 @@ test('throws error when graphql fails', async (): Promise<void> => {
       repo: 'test-repo',
       title: 'Test PR',
     }),
-  ).rejects.toThrow()
+  ).rejects.toThrow('failed to open pull request from feature-branch to main in test-owner/test-repo')
 
   expect(scope.isDone()).toBe(true)
 })

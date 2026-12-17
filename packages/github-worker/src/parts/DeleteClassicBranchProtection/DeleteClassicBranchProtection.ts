@@ -30,6 +30,7 @@ export const deleteClassicBranchProtection = async (options: DeleteClassicBranch
       repo,
     })
 
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- runtime guard: GitHub can answer with a status other than the one in the typed spec.
     if (response.status === 204) {
       return {
         success: true,

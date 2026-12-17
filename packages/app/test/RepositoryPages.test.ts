@@ -10,7 +10,9 @@ test.each([
   { cname: 'https://example.com' },
   { https_enforced: 'true' },
   {},
-])('rejects invalid Pages data %j', (pages) => expect(() => parseConfig(JSON.stringify({ version: 1, requiredStatusChecks: ['pr'], pages }))).toThrow())
+])('rejects invalid Pages data %j', (pages) =>
+  expect(() => parseConfig(JSON.stringify({ version: 1, requiredStatusChecks: ['pr'], pages }))).toThrow(),
+)
 
 test('Pages ownership and keys require main bootstrap', () => {
   expect(() => assertOwnership({}, { pages: { build_type: 'workflow' } })).toThrow('Bootstrap')
@@ -28,9 +30,11 @@ test('missing Pages write permission fails before all resource reads/writes, eve
 test('applies Actions source, preserves omitted fields, confirms effective state and skips duplicate applications', async () => {
   let live = { build_type: 'legacy', source: { branch: 'main', path: '/' }, cname: 'example.com', https_enforced: true }
   const getPages = jest.fn<() => Promise<any>>().mockImplementation(async () => ({ data: live }))
-  const updateInformationAboutPagesSite = jest.fn<(options: any) => Promise<any>>().mockImplementation(async ({ owner: _owner, repo: _repo, ...settings }) => {
-    live = { ...live, ...settings }
-  })
+  const updateInformationAboutPagesSite = jest
+    .fn<(options: any) => Promise<any>>()
+    .mockImplementation(async ({ owner: _owner, repo: _repo, ...settings }) => {
+      live = { ...live, ...settings }
+    })
   const octokit: any = { rest: { repos: { getPages, updateInformationAboutPagesSite } } }
   const before = { build_type: 'legacy' as const }
   const desired = { build_type: 'workflow' as const }

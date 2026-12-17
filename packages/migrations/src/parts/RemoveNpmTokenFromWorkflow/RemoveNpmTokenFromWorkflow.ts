@@ -9,7 +9,7 @@ const removeNpmTokenFromWorkflowContent = (content: Readonly<string>): string =>
   const newLines: string[] = []
   for (let i = 0; i < lines.length; i++) {
     const line = lines[i]
-    const nextLine = lines[i + 1]
+    const nextLine = lines.at(i + 1)
     if (line.trim() === 'env:' && nextLine?.trim() === 'NODE_AUTH_TOKEN: ${{secrets.NPM_TOKEN}}') {
       i++
       continue

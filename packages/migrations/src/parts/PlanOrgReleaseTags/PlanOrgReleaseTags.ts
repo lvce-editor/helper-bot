@@ -213,7 +213,9 @@ const getReleaseWorkflowId = async (octokit: Readonly<Octokit>, owner: string, r
       repo,
     })
     const workflows = Array.isArray(response.data.workflows) ? response.data.workflows : []
-    const workflow = workflows.find((item: { readonly path: string; readonly name: string }) => item.path === RELEASE_WORKFLOW_PATH || item.name === 'release')
+    const workflow = workflows.find(
+      (item: { readonly path: string; readonly name: string }) => item.path === RELEASE_WORKFLOW_PATH || item.name === 'release',
+    )
     return workflow?.id
   } catch (error) {
     if (isNotFoundError(error)) {

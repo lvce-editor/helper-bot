@@ -5,7 +5,10 @@ import { compareNodeVersions, getLatestNodeVersion } from '../GetLatestNodeVersi
 import { stringifyError } from '../StringifyError/StringifyError.ts'
 import { resolveUri } from '../UriUtils/UriUtils.ts'
 
-const computeNewNvmrcContentCore = (currentContent: Readonly<string>, newVersion: Readonly<string>): { newContent: string; shouldUpdate: boolean } => {
+const computeNewNvmrcContentCore = (
+  currentContent: Readonly<string>,
+  newVersion: Readonly<string>,
+): { newContent: string; shouldUpdate: boolean } => {
   try {
     if (compareNodeVersions(currentContent, newVersion) >= 0) {
       return {

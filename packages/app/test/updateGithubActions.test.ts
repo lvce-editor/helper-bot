@@ -65,7 +65,11 @@ test('returns 0 changes when no files require update (and rulesets untouched)', 
 
   expect(result).toEqual({ changedFiles: 0 })
   expect(octokit.request).toHaveBeenNthCalledWith(1, 'GET /repos/{owner}/{repo}/rulesets', { owner: 'org', repo: 'repo', includes_parents: true })
-  expect(octokit.request).toHaveBeenNthCalledWith(2, 'GET /repos/{owner}/{repo}/branches/{branch}/protection', { owner: 'org', repo: 'repo', branch: 'main' })
+  expect(octokit.request).toHaveBeenNthCalledWith(2, 'GET /repos/{owner}/{repo}/branches/{branch}/protection', {
+    owner: 'org',
+    repo: 'repo',
+    branch: 'main',
+  })
 })
 
 test('updates workflow files and opens PR', async () => {
@@ -152,7 +156,11 @@ test('updates workflow files and opens PR', async () => {
     title: 'ci: update CI OS versions',
   })
   expect(octokit.request).toHaveBeenNthCalledWith(1, 'GET /repos/{owner}/{repo}/rulesets', { owner: 'org', repo: 'repo', includes_parents: true })
-  expect(octokit.request).toHaveBeenNthCalledWith(2, 'GET /repos/{owner}/{repo}/branches/{branch}/protection', { owner: 'org', repo: 'repo', branch: 'main' })
+  expect(octokit.request).toHaveBeenNthCalledWith(2, 'GET /repos/{owner}/{repo}/branches/{branch}/protection', {
+    owner: 'org',
+    repo: 'repo',
+    branch: 'main',
+  })
 })
 
 test('updates branch rulesets required checks contexts', async () => {

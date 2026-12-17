@@ -132,7 +132,10 @@ const getGitHubRequestError = (error: unknown): GitHubRequestError | undefined =
 const isRateLimitError = (error: unknown): boolean => {
   const requestError = getGitHubRequestError(error)
   const headers = requestError?.response?.headers
-  return requestError?.status === 429 || (requestError?.status === 403 && (headers?.['x-ratelimit-remaining'] === '0' || Boolean(headers?.['retry-after'])))
+  return (
+    requestError?.status === 429 ||
+    (requestError?.status === 403 && (headers?.['x-ratelimit-remaining'] === '0' || Boolean(headers?.['retry-after'])))
+  )
 }
 
 const isPermissionError = (error: unknown): boolean => getGitHubRequestError(error)?.status === 403 && !isRateLimitError(error)
@@ -309,7 +312,11 @@ export const nextScheduledRun = (now: number, schedule: IssueLockingConfig['sche
   })
   const localNow = partsAt(now, formatter)
   const localDate = new Date(
-    Date.UTC(localNow.year, localNow.month - 1, localNow.day + (localNow.hour * 60 + localNow.minute >= schedule.hour * 60 + schedule.minute ? 1 : 0)),
+    Date.UTC(
+      localNow.year,
+      localNow.month - 1,
+      localNow.day + (localNow.hour * 60 + localNow.minute >= schedule.hour * 60 + schedule.minute ? 1 : 0),
+    ),
   )
   const target = { day: localDate.getUTCDate(), month: localDate.getUTCMonth() + 1, year: localDate.getUTCFullYear() }
   const start = Math.floor(now / 60_000) * 60_000 + 60_000

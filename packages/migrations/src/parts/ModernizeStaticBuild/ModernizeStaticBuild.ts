@@ -37,7 +37,10 @@ const processFile = (content: string): { newContent: string; changed: boolean } 
   const hasJoinImport = hasNamedImport(newContent, 'join', 'node:path')
   if (!hasJoinImport) {
     // Add import after the exportStatic import
-    newContent = newContent.replace(/(import\s+{\s*exportStatic\s*}\s+from\s+['"]@lvce-editor\/shared-process['"])/, "$1\nimport { join } from 'node:path'")
+    newContent = newContent.replace(
+      /(import\s+{\s*exportStatic\s*}\s+from\s+['"]@lvce-editor\/shared-process['"])/,
+      "$1\nimport { join } from 'node:path'",
+    )
   }
 
   // Update the await exportStatic() call

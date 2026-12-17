@@ -173,7 +173,12 @@ const getBranchRulesets = async (octokit: Readonly<Octokit>, owner: string, repo
   return []
 }
 
-const getClassicBranchProtection = async (octokit: Readonly<Octokit>, owner: string, repo: string, branch: string): Promise<ClassicBranchProtection | null> => {
+const getClassicBranchProtection = async (
+  octokit: Readonly<Octokit>,
+  owner: string,
+  repo: string,
+  branch: string,
+): Promise<ClassicBranchProtection | null> => {
   try {
     const response = await octokit.request('GET /repos/{owner}/{repo}/branches/{branch}/protection', {
       branch,
@@ -201,6 +206,7 @@ const createRuleset = async (octokit: Readonly<Octokit>, owner: string, repo: st
     owner,
     repo,
   })
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- runtime guard: GitHub can answer with a status other than the one in the typed spec.
   if (response.status !== 201) {
     throw new Error(`Failed to create ruleset: ${response.status} - ${JSON.stringify(response.data)}`)
   }
@@ -215,6 +221,7 @@ const deleteClassicBranchProtection = async (octokit: Readonly<Octokit>, owner: 
     owner,
     repo,
   })
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- runtime guard: GitHub can answer with a status other than the one in the typed spec.
   if (response.status !== 204) {
     throw new Error(`Failed to delete classic branch protection: ${response.status} - ${JSON.stringify(response.data)}`)
   }
@@ -237,12 +244,18 @@ const applyModernizeBranchProtection = async (octokit: Readonly<Octokit>, owner:
   }
 }
 
-export const applyRepoCommands = async (octokit: Readonly<Octokit>, owner: string, repo: string, repoCommands: readonly RepoCommand[]): Promise<number> => {
+export const applyRepoCommands = async (
+  octokit: Readonly<Octokit>,
+  owner: string,
+  repo: string,
+  repoCommands: readonly RepoCommand[],
+): Promise<number> => {
   for (const repoCommand of repoCommands) {
     if (repoCommand.type === 'modernize-branch-protection') {
       await applyModernizeBranchProtection(octokit, owner, repo, repoCommand.branch)
       continue
     }
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- repo commands come from migration results over HTTP; skip unknown command types.
     if (repoCommand.type === 'update-branch-protection-checks') {
       await updateBranchProtectionWithOctokit({
         branch: repoCommand.branch,

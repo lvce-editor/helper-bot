@@ -309,7 +309,13 @@ export const validateRequest = async (octokit: any, request: Readonly<ConfigRequ
       throw new Error('Incomplete intended PR matrix')
     }
   }
-  const checkRuns: any[] = await octokit.paginate(octokit.rest.checks.listForRef, { owner, repo, ref: request.headSha, filter: 'latest', per_page: 100 })
+  const checkRuns: any[] = await octokit.paginate(octokit.rest.checks.listForRef, {
+    owner,
+    repo,
+    ref: request.headSha,
+    filter: 'latest',
+    per_page: 100,
+  })
   if (checkRuns.some((check) => check.head_sha !== request.headSha || check.status !== 'completed' || check.conclusion !== 'success')) {
     throw new Error('Revision has pending or unsuccessful check runs')
   }
@@ -348,8 +354,17 @@ export const applyRequest = async (octokit: any, request: Readonly<ConfigRequest
     const resourceWrites = await planResources(octokit, owner, repo, base, desired, permissions)
     let updateChecks: (() => Promise<unknown>) | undefined
     if (desired.rulesetId) {
-      const { data: ruleset } = await octokit.request('GET /repos/{owner}/{repo}/rulesets/{ruleset_id}', { owner, repo, ruleset_id: desired.rulesetId })
-      if (ruleset.source_type !== 'Repository' || ruleset.source !== request.repository || ruleset.target !== 'branch' || ruleset.enforcement !== 'active') {
+      const { data: ruleset } = await octokit.request('GET /repos/{owner}/{repo}/rulesets/{ruleset_id}', {
+        owner,
+        repo,
+        ruleset_id: desired.rulesetId,
+      })
+      if (
+        ruleset.source_type !== 'Repository' ||
+        ruleset.source !== request.repository ||
+        ruleset.target !== 'branch' ||
+        ruleset.enforcement !== 'active'
+      ) {
         throw new Error('Only active repository-owned branch rulesets can be managed')
       }
       const rule = ruleset.rules.find((entry: any) => entry.type === 'required_status_checks')
@@ -414,7 +429,9 @@ export const applyRequest = async (octokit: any, request: Readonly<ConfigRequest
       await octokit.rest.repos.update({ owner, repo, ...desired.settings })
       const { data: updated } = await octokit.rest.repos.get({ owner, repo })
       if (
-        Object.entries(desired.settings || {}).some(([key, value]) => (updated[key] ?? (['description', 'homepage'].includes(key) ? '' : undefined)) !== value)
+        Object.entries(desired.settings || {}).some(
+          ([key, value]) => (updated[key] ?? (['description', 'homepage'].includes(key) ? '' : undefined)) !== value,
+        )
       ) {
         throw new Error('Repository settings write was not confirmed')
       }

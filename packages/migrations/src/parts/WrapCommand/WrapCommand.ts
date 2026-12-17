@@ -59,12 +59,12 @@ const wrapFs = (): typeof FsPromises => {
     mkdir: async (path: FileSystemPath, options?: Parameters<typeof FsPromises.mkdir>[1]): Promise<string | undefined> => {
       const uri = validateUri(path, 'mkdir', true)
       const filePath = uriToPath(uri)
-      return await FsPromises.mkdir(filePath, options)
+      return FsPromises.mkdir(filePath, options)
     },
     readdir: async (path: FileSystemPath, options?: Parameters<typeof readdir>[1]): ReturnType<typeof readdir> => {
       const uri = validateUri(path, 'readdir', true)
       const filePath = uriToPath(uri)
-      return await readdir(filePath, options)
+      return readdir(filePath, options)
     },
     readFile: async (path: FileSystemPath, encoding?: BufferEncoding): Promise<string> => {
       const uri = validateUri(path, 'readFile', true)
@@ -78,12 +78,12 @@ const wrapFs = (): typeof FsPromises => {
     rm: async (path: FileSystemPath, options?: Parameters<typeof FsPromises.rm>[1]): Promise<void> => {
       const uri = validateUri(path, 'rm', true)
       const filePath = uriToPath(uri)
-      return await FsPromises.rm(filePath, options)
+      return FsPromises.rm(filePath, options)
     },
     writeFile: async (path: FileSystemPath, data: string | Readonly<Buffer> | Readonly<Uint8Array>, options?: BufferEncoding): Promise<void> => {
       const uri = validateUri(path, 'writeFile', true)
       const filePath = uriToPath(uri)
-      return await FsPromises.writeFile(filePath, data, options)
+      return FsPromises.writeFile(filePath, data, options)
     },
   } as typeof FsPromises & { exists: (path: FileSystemPath) => Promise<boolean> }
 }
@@ -110,7 +110,7 @@ type MigrationEnvironment = Pick<BaseMigrationOptions, 'exec' | 'fetch' | 'fs'>
 
 export const wrapCommandWithoutClone = <T extends MigrationEnvironment>(command: (options: T) => Promise<MigrationResult>) => {
   return async (options: Omit<T, keyof MigrationEnvironment>): Promise<MigrationResult> => {
-    return await command({
+    return command({
       ...options,
       exec: wrapExeca(),
       fetch: globalThis.fetch,

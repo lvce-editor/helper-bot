@@ -44,7 +44,10 @@ const getWorkspacePackageFiles = async (options: Readonly<GetNewPackageFilesOpti
   }
 }
 
-const getNewPackageFilesCore = async (options: Readonly<GetNewPackageFilesOptions>, oldPackageJson: PackageJsonWithDependencies): Promise<ChangedFile[]> => {
+const getNewPackageFilesCore = async (
+  options: Readonly<GetNewPackageFilesOptions>,
+  oldPackageJson: PackageJsonWithDependencies,
+): Promise<ChangedFile[]> => {
   const { dependencyKey, dependencyName, exec, fs, newVersion } = options
   const { name } = oldPackageJson
   const safePackageName = name ? getSafeFileNamePart(name) : 'package'

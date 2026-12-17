@@ -70,6 +70,7 @@ const getRulesetsData = (response: { readonly data: unknown }): readonly Ruleset
   if (Array.isArray(data)) {
     return data
   }
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- runtime guard for GitHub API response data, which is not validated.
   if (data && 'data' in data && Array.isArray(data.data)) {
     return data.data
   }
@@ -112,6 +113,7 @@ const updateCheckCollection = (
 }
 
 const updateRulesetRule = (rule: RulesetRule, osVersions: UpdateBranchProtectionOptions['osVersions']): { changed: boolean; rule: RulesetRule } => {
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- runtime guard for GitHub API response data, which is not validated.
   const parameters = rule && rule.parameters ? rule.parameters : undefined
   if (!parameters) {
     return {
@@ -157,7 +159,13 @@ const updateRulesetRule = (rule: RulesetRule, osVersions: UpdateBranchProtection
   }
 }
 
-const patchRuleset = async (octokit: Readonly<Octokit>, owner: string, repo: string, ruleset: Ruleset, newRules: readonly RulesetRule[]): Promise<void> => {
+const patchRuleset = async (
+  octokit: Readonly<Octokit>,
+  owner: string,
+  repo: string,
+  ruleset: Ruleset,
+  newRules: readonly RulesetRule[],
+): Promise<void> => {
   const commonPayload = {
     bypass_actors: ruleset.bypass_actors,
     conditions: ruleset.conditions,
@@ -242,6 +250,7 @@ const updateBranchRulesetsRequiredChecks = async (
     // Also do a JSON comparison as a fallback
     const rulesChangedActual = JSON.stringify(newRules) !== JSON.stringify(originalRules)
 
+    // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- rulesChanged is set inside the map callback above.
     if (!rulesChanged && !rulesChangedActual) {
       continue
     }
@@ -251,7 +260,7 @@ const updateBranchRulesetsRequiredChecks = async (
       await patchRuleset(octokit, owner, repo, ruleset, newRules)
       updatedRulesets++
     } catch (error) {
-      throw new VError(error, `failed to update ruleset ${String(ruleset && ruleset.id)} for ${owner}/${repo}`)
+      throw new VError(error, `failed to update ruleset ${String(ruleset.id)} for ${owner}/${repo}`)
     }
   }
 
@@ -285,6 +294,7 @@ const updateClassicBranchProtectionRequiredChecks = async (
   }
 
   // Handle nested data structure from Octokit
+  // eslint-disable-next-line @typescript-eslint/no-unnecessary-condition -- runtime guard for GitHub API response data, which is not validated.
   const data = protection?.data as (Protection & { readonly data?: Protection }) | undefined
   const protectionData = data?.data ?? data
   const statusChecks = protectionData && protectionData.required_status_checks ? protectionData.required_status_checks : undefined

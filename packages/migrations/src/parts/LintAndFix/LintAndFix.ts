@@ -89,7 +89,11 @@ const readPackageDependencies = async (
   }
 }
 
-const getLatestDependencyState = async (options: Readonly<LintAndFixOptions>, name: string, currentVersion: string | undefined): Promise<DependencyState> => {
+const getLatestDependencyState = async (
+  options: Readonly<LintAndFixOptions>,
+  name: string,
+  currentVersion: string | undefined,
+): Promise<DependencyState> => {
   try {
     // eslint-disable-next-line no-console
     console.info(`[lint-and-fix]: Checking for latest version of ${name}`)

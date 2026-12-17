@@ -40,9 +40,12 @@ test('commits files successfully', async (): Promise<void> => {
     .reply(201, {
       sha: 'new-tree-sha',
     })
-    .post('/repos/test-owner/test-repo/git/commits', (body: { readonly message: string; readonly tree: string; readonly parents: readonly string[] }) => {
-      return body.message === 'Test commit' && body.tree === 'new-tree-sha' && body.parents[0] === 'base-sha'
-    })
+    .post(
+      '/repos/test-owner/test-repo/git/commits',
+      (body: { readonly message: string; readonly tree: string; readonly parents: readonly string[] }) => {
+        return body.message === 'Test commit' && body.tree === 'new-tree-sha' && body.parents[0] === 'base-sha'
+      },
+    )
     .reply(201, {
       sha: 'new-commit-sha',
     })
@@ -173,7 +176,7 @@ test('throws error when branch not found', async (): Promise<void> => {
       owner: 'test-owner',
       repo: 'test-repo',
     }),
-  ).rejects.toThrow()
+  ).rejects.toThrow('Not Found')
 
   expect(scope.isDone()).toBe(true)
 })

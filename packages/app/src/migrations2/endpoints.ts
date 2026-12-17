@@ -86,7 +86,9 @@ export const createMigrations2Handler = ({ app, secret }: { app: Probot; secret:
     try {
       const commandKey = req.path
       const { baseBranch, dryRun } = body
-      const migrationOptions = Object.fromEntries(Object.entries(body).filter(([key]) => key !== 'baseBranch' && key !== 'dryRun' && key !== 'repository'))
+      const migrationOptions = Object.fromEntries(
+        Object.entries(body).filter(([key]) => key !== 'baseBranch' && key !== 'dryRun' && key !== 'repository'),
+      )
       if (baseBranch !== undefined && (typeof baseBranch !== 'string' || !isValidBaseBranch(baseBranch))) {
         res.status(400).json({
           code: 'INVALID_BASE_BRANCH',
