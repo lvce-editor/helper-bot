@@ -9,7 +9,7 @@
     "noImplicitAny": true,
     "noUncheckedSideEffectImports": true,
     "assumeChangesOnlyAffectDirectDependencies": true,
-    "target": "ESNext",
+    "target": "esnext",
     "types": ["node"],
     "moduleResolution": "nodenext",
     "skipDefaultLibCheck": true,

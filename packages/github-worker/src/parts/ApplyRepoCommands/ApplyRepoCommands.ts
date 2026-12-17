@@ -173,7 +173,12 @@ const getBranchRulesets = async (octokit: Readonly<Octokit>, owner: string, repo
   return []
 }
 
-const getClassicBranchProtection = async (octokit: Readonly<Octokit>, owner: string, repo: string, branch: string): Promise<ClassicBranchProtection | null> => {
+const getClassicBranchProtection = async (
+  octokit: Readonly<Octokit>,
+  owner: string,
+  repo: string,
+  branch: string,
+): Promise<ClassicBranchProtection | null> => {
   try {
     const response = await octokit.request('GET /repos/{owner}/{repo}/branches/{branch}/protection', {
       branch,
@@ -237,7 +242,12 @@ const applyModernizeBranchProtection = async (octokit: Readonly<Octokit>, owner:
   }
 }
 
-export const applyRepoCommands = async (octokit: Readonly<Octokit>, owner: string, repo: string, repoCommands: readonly RepoCommand[]): Promise<number> => {
+export const applyRepoCommands = async (
+  octokit: Readonly<Octokit>,
+  owner: string,
+  repo: string,
+  repoCommands: readonly RepoCommand[],
+): Promise<number> => {
   for (const repoCommand of repoCommands) {
     if (repoCommand.type === 'modernize-branch-protection') {
       await applyModernizeBranchProtection(octokit, owner, repo, repoCommand.branch)

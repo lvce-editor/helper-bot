@@ -8,7 +8,11 @@ export interface ExecResult {
   readonly stdout: string
 }
 
-export const exec = async (file: string, args: readonly string[], options: Readonly<{ cwd?: string; env?: NodeJS.ProcessEnv }> = {}): Promise<ExecResult> => {
+export const exec = async (
+  file: string,
+  args: readonly string[],
+  options: Readonly<{ cwd?: string; env?: NodeJS.ProcessEnv }> = {},
+): Promise<ExecResult> => {
   Assert.string(file)
   Assert.array(args)
   Assert.object(options)

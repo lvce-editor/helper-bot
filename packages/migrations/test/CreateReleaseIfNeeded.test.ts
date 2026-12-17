@@ -17,7 +17,7 @@ const createMockOctokit = (
     git: {
       createRef: async (params: { readonly ref: string; readonly sha: string }) => {
         if (createRefHandler) {
-          return await createRefHandler(params.ref, params.sha)
+          return createRefHandler(params.ref, params.sha)
         }
         return {
           data: {

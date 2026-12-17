@@ -59,7 +59,11 @@ const writeManifest = async (outputDir: string, manifest: Readonly<ArtifactManif
   await writeFile(manifestPath, JSON.stringify(manifest, null, 2) + '\n')
 }
 
-const getInvocationOptions = (targetRepository: string, migrationOptionsJson: string | undefined, githubToken: string | undefined): Record<string, unknown> => {
+const getInvocationOptions = (
+  targetRepository: string,
+  migrationOptionsJson: string | undefined,
+  githubToken: string | undefined,
+): Record<string, unknown> => {
   const { owner: repositoryOwner, repo: repositoryName } = assertAllowedTargetRepository(targetRepository)
   const parsedOptions = migrationOptionsJson ? JSON.parse(migrationOptionsJson) : {}
   return {

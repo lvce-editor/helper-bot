@@ -157,7 +157,13 @@ const updateRulesetRule = (rule: RulesetRule, osVersions: UpdateBranchProtection
   }
 }
 
-const patchRuleset = async (octokit: Readonly<Octokit>, owner: string, repo: string, ruleset: Ruleset, newRules: readonly RulesetRule[]): Promise<void> => {
+const patchRuleset = async (
+  octokit: Readonly<Octokit>,
+  owner: string,
+  repo: string,
+  ruleset: Ruleset,
+  newRules: readonly RulesetRule[],
+): Promise<void> => {
   const commonPayload = {
     bypass_actors: ruleset.bypass_actors,
     conditions: ruleset.conditions,

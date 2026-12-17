@@ -214,7 +214,10 @@ test('returns the final root workspace lockfile once when updating multiple work
   const folders = ['packages/server', 'packages/other']
   const mockFs = createMockFs({
     files: Object.fromEntries(
-      folders.map((folder) => [resolveUri(`${folder}/package.json`, clonedRepoUri), JSON.stringify({ dependencies: { '@lvce-editor/server': '^0.113.19' } })]),
+      folders.map((folder) => [
+        resolveUri(`${folder}/package.json`, clonedRepoUri),
+        JSON.stringify({ dependencies: { '@lvce-editor/server': '^0.113.19' } }),
+      ]),
     ),
   })
   let installs = 0

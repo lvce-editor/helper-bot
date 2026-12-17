@@ -112,7 +112,9 @@ const findExistingUpdateDependenciesPR = async (
     })
 
     // Find PRs with "update dependencies" title from the bot user
-    const updateDepsPR = pullRequests.find((pr) => pr.title === 'update dependencies' && (BOT_ID ? pr.user?.id === BOT_ID : true) && pr.user?.type === 'Bot')
+    const updateDepsPR = pullRequests.find(
+      (pr) => pr.title === 'update dependencies' && (BOT_ID ? pr.user?.id === BOT_ID : true) && pr.user?.type === 'Bot',
+    )
 
     if (updateDepsPR) {
       return {

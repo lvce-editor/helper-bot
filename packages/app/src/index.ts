@@ -119,7 +119,11 @@ const updateBuiltinExtensionsForRelease = async (context: Context<'release'>): P
   await updateBuiltinExtensions(context)
 }
 
-const dispatchReleaseUpdate = async (context: Context<'release'>, app: Probot | undefined, update: (typeof releaseUpdates)[number]): Promise<void> => {
+const dispatchReleaseUpdate = async (
+  context: Context<'release'>,
+  app: Probot | undefined,
+  update: (typeof releaseUpdates)[number],
+): Promise<void> => {
   const { payload } = context
   try {
     await dispatchMigrationWorkflow({

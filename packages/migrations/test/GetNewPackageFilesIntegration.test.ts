@@ -31,7 +31,10 @@ test('produces a workspace update that passes real npm ci offline', async () => 
     await fs.mkdir(join(folder, 'modules/renderer'), { recursive: true })
     await fs.mkdir(join(folder, 'modules/shared'), { recursive: true })
     await fs.writeFile(join(folder, 'package.json'), JSON.stringify({ name: 'root', private: true, workspaces: ['modules/*'] }))
-    await fs.writeFile(join(folder, 'modules/renderer/package.json'), JSON.stringify({ dependencies: { '@lvce-editor/shared': '^1.0.0' }, name: 'renderer' }))
+    await fs.writeFile(
+      join(folder, 'modules/renderer/package.json'),
+      JSON.stringify({ dependencies: { '@lvce-editor/shared': '^1.0.0' }, name: 'renderer' }),
+    )
     await fs.writeFile(join(folder, 'modules/shared/package.json'), JSON.stringify({ name: '@lvce-editor/shared', version: '1.0.0' }))
     runNpm(['install', '--package-lock-only', '--ignore-scripts'], folder)
     await fs.writeFile(join(folder, 'modules/shared/package.json'), JSON.stringify({ name: '@lvce-editor/shared', version: '2.0.0' }))
@@ -49,7 +52,10 @@ test('produces a workspace update that passes real npm ci offline', async () => 
       repositoryOwner: 'test',
     })
     expect(result.status).toBe('success')
-    expect(result.changedFiles.map(({ path }) => path).toSorted((a, b) => a.localeCompare(b))).toEqual(['modules/renderer/package.json', 'package-lock.json'])
+    expect(result.changedFiles.map(({ path }) => path).toSorted((a, b) => a.localeCompare(b))).toEqual([
+      'modules/renderer/package.json',
+      'package-lock.json',
+    ])
     for (const { content, path } of result.changedFiles) {
       await fs.writeFile(join(folder, path), content)
     }

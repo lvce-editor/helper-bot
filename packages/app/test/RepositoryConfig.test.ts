@@ -65,7 +65,11 @@ const fixture = () => {
         get: jest.fn<() => Promise<any>>().mockResolvedValue({ data: {} }),
         update: jest.fn<() => Promise<any>>().mockResolvedValue({}),
         getStatusChecksProtection: jest.fn<() => Promise<any>>().mockResolvedValue({
-          data: { contexts: base.requiredStatusChecks, checks: base.requiredStatusChecks.map((context) => ({ context, app_id: 15368 })), strict: true },
+          data: {
+            contexts: base.requiredStatusChecks,
+            checks: base.requiredStatusChecks.map((context) => ({ context, app_id: 15368 })),
+            strict: true,
+          },
         }),
         updateStatusCheckProtection: jest.fn<() => Promise<any>>().mockResolvedValue({}),
       },
@@ -99,7 +103,9 @@ test.each([
 test('requires static complete matrices and rejects conditional jobs', () => {
   expect(getWorkflowChecks(workflow(platforms))).toEqual(desired.requiredStatusChecks)
   expect(() => getWorkflowChecks('on: pull_request\njobs:\n  test:\n    if: false\n')).toThrow()
-  expect(() => getWorkflowChecks('on: pull_request\njobs:\n  test:\n    strategy:\n      matrix: ${{ fromJSON(needs.setup.outputs.matrix) }}\n')).toThrow()
+  expect(() =>
+    getWorkflowChecks('on: pull_request\njobs:\n  test:\n    strategy:\n      matrix: ${{ fromJSON(needs.setup.outputs.matrix) }}\n'),
+  ).toThrow()
 })
 
 test.each([
@@ -116,7 +122,10 @@ test.each([
 test('validates the complete matrix against the exact head and main revision', async () => {
   const { octokit } = fixture()
   expect(await validateRequest(octokit, request)).toEqual({ base, desired, changed: true })
-  expect(octokit.paginate).toHaveBeenCalledWith(octokit.rest.actions.listJobsForWorkflowRunAttempt, expect.objectContaining({ run_id: 42, attempt_number: 2 }))
+  expect(octokit.paginate).toHaveBeenCalledWith(
+    octokit.rest.actions.listJobsForWorkflowRunAttempt,
+    expect.objectContaining({ run_id: 42, attempt_number: 2 }),
+  )
 })
 
 test.each(['author', 'head', 'base', 'fork', 'closed'])('rejects %s before reading configuration', async (kind) => {
@@ -198,7 +207,11 @@ test('updates only required checks and preserves strict protection', async () =>
 test('duplicate application makes no administrative writes', async () => {
   const { octokit } = fixture()
   octokit.rest.repos.getStatusChecksProtection.mockResolvedValue({
-    data: { contexts: desired.requiredStatusChecks, checks: desired.requiredStatusChecks.map((context) => ({ context, app_id: 15368 })), strict: true },
+    data: {
+      contexts: desired.requiredStatusChecks,
+      checks: desired.requiredStatusChecks.map((context) => ({ context, app_id: 15368 })),
+      strict: true,
+    },
   })
   await applyRequest(octokit, request, { administration: 'write' })
   expect(octokit.rest.repos.updateStatusCheckProtection).not.toHaveBeenCalled()
@@ -207,7 +220,9 @@ test('duplicate application makes no administrative writes', async () => {
 
 test('a conflicting PR cannot overwrite live settings', async () => {
   const { octokit } = fixture()
-  octokit.rest.repos.getStatusChecksProtection.mockResolvedValue({ data: { contexts: ['different'], checks: [{ context: 'different', app_id: 15368 }] } })
+  octokit.rest.repos.getStatusChecksProtection.mockResolvedValue({
+    data: { contexts: ['different'], checks: [{ context: 'different', app_id: 15368 }] },
+  })
   await expect(applyRequest(octokit, request, { administration: 'write' })).rejects.toThrow('conflict')
   expect(octokit.rest.repos.updateStatusCheckProtection).not.toHaveBeenCalled()
   expect(octokit.rest.git.deleteRef).toHaveBeenCalledTimes(1)
@@ -363,7 +378,8 @@ test('validates a JSON-base to YAML-head migration without expanding managed own
   const original = getContent.getMockImplementation()!
   getContent.mockImplementation(async (options: any) => {
     if (options.path === '.github/repository-config.yml' && options.ref === baseSha) throw Object.assign(new Error('missing'), { status: 404 })
-    if (options.path === '.github/repository-config.json' && options.ref === baseSha) return original({ ...options, path: '.github/repository-config.yml' })
+    if (options.path === '.github/repository-config.json' && options.ref === baseSha)
+      return original({ ...options, path: '.github/repository-config.yml' })
     return original(options)
   })
   expect(await validateRequest(octokit, request)).toEqual({ base, desired, changed: true })
@@ -398,7 +414,9 @@ test('new ruleset writes recheck the PR and do not start after a concurrent head
     return response
   })
   const paginate = octokit.paginate.getMockImplementation()!
-  octokit.paginate.mockImplementation(async (method: any, params: any) => (method === 'GET /repos/{owner}/{repo}/rulesets' ? [] : paginate(method, params)))
+  octokit.paginate.mockImplementation(async (method: any, params: any) =>
+    method === 'GET /repos/{owner}/{repo}/rulesets' ? [] : paginate(method, params),
+  )
   octokit.request = jest.fn()
   octokit.rest.pulls.get
     .mockResolvedValueOnce({ data: pr })
@@ -442,7 +460,9 @@ test('adopts a complete second PR workflow from a live bootstrap without droppin
     }
     return paginate(method, params)
   })
-  expect((await validateRequest(octokit, request)).desired.requiredStatusChecks).toHaveLength(desired.requiredStatusChecks.length + integrationChecks.length)
+  expect((await validateRequest(octokit, request)).desired.requiredStatusChecks).toHaveLength(
+    desired.requiredStatusChecks.length + integrationChecks.length,
+  )
   omitIntegrationCheck = true
   await expect(validateRequest(octokit, request)).rejects.toThrow('Required checks must match the complete workflow matrix')
   omitIntegrationCheck = false

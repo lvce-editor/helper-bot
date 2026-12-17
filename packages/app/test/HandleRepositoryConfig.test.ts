@@ -19,7 +19,9 @@ const fixture = () => {
   const getWorkflowRun = jest.fn<() => Promise<any>>().mockResolvedValue({ data: validRun })
   const context: any = {
     payload: { repository: { full_name: 'lvce-editor/helper-bot' }, workflow_run: validRun },
-    octokit: { rest: { actions: { getWorkflowRun }, git: { getRef: jest.fn<() => Promise<any>>().mockResolvedValue({ data: { object: { sha } } }) } } },
+    octokit: {
+      rest: { actions: { getWorkflowRun }, git: { getRef: jest.fn<() => Promise<any>>().mockResolvedValue({ data: { object: { sha } } }) } },
+    },
     log: { warn: jest.fn(), error: jest.fn() },
   }
   const app: any = { auth: jest.fn() }

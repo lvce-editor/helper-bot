@@ -83,7 +83,13 @@ const quickJoin = (parentFolder: string, childPath: string): string => {
   return parentFolder + '/' + childPath
 }
 
-const getPackageRefs = async (octokit: MigrationParams['octokit'], owner: string, repo: string, packageJsonPath: string, packageLockJsonPath: string) => {
+const getPackageRefs = async (
+  octokit: MigrationParams['octokit'],
+  owner: string,
+  repo: string,
+  packageJsonPath: string,
+  packageLockJsonPath: string,
+) => {
   const [packageJsonRef, packageLockJsonRef] = await Promise.all([
     octokit.rest.repos.getContent({
       owner,

@@ -18,14 +18,14 @@
     "test": "npm test --workspaces --if-present"
   },
   "prettier": {
+    "printWidth": 150,
     "semi": false,
-    "singleQuote": true,
-    "printWidth": 160
+    "singleQuote": true
   },
   "devDependencies": {
     "@jest/globals": "^30.5.2",
     "@lvce-editor/eslint-config": "^19.4.0",
-    "@lvce-editor/eslint-plugin-tsconfig": "^18.14.2",
+    "@lvce-editor/eslint-plugin-tsconfig": "^19.4.0",
     "@types/node": "^26.6.5",
     "eslint": "10.12.0",
     "jest": "^30.5.2",

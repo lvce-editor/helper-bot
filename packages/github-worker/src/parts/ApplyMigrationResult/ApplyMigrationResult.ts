@@ -54,7 +54,13 @@ const isNotFoundError = (error: unknown): boolean => {
   return typeof error === 'object' && error !== null && 'status' in error && error.status === 404
 }
 
-const getExistingContent = async (octokit: Readonly<Octokit>, owner: string, repo: string, baseBranch: string, path: string): Promise<string | null> => {
+const getExistingContent = async (
+  octokit: Readonly<Octokit>,
+  owner: string,
+  repo: string,
+  baseBranch: string,
+  path: string,
+): Promise<string | null> => {
   try {
     const fileContent = await octokit.rest.repos.getContent({
       owner,

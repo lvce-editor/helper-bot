@@ -37,7 +37,10 @@ const getRecursivePaths = (files: Record<string, string>, dirPath: string): stri
   return recursivePaths
 }
 
-const getDirectoryEntries = (files: Record<string, string>, dirPath: string): Array<{ name: string; isFile: () => boolean; isDirectory: () => boolean }> => {
+const getDirectoryEntries = (
+  files: Record<string, string>,
+  dirPath: string,
+): Array<{ name: string; isFile: () => boolean; isDirectory: () => boolean }> => {
   const entries: Array<{ name: string; isFile: () => boolean; isDirectory: () => boolean }> = []
   const seen = new Set<string>()
 

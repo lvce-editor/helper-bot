@@ -57,9 +57,12 @@ test('applies migration result successfully with file changes', async (): Promis
     .reply(201, {
       sha: 'new-tree-sha',
     })
-    .post('/repos/test-owner/test-repo/git/commits', (body: { readonly message: string; readonly tree: string; readonly parents: readonly string[] }) => {
-      return body.message === 'Test commit message' && body.tree === 'new-tree-sha' && body.parents[0] === 'base-sha'
-    })
+    .post(
+      '/repos/test-owner/test-repo/git/commits',
+      (body: { readonly message: string; readonly tree: string; readonly parents: readonly string[] }) => {
+        return body.message === 'Test commit message' && body.tree === 'new-tree-sha' && body.parents[0] === 'base-sha'
+      },
+    )
     .reply(201, {
       sha: 'new-commit-sha',
     })

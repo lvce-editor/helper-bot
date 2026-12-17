@@ -29,7 +29,16 @@ const addEslintCore = async (
     await fs.writeFile(resolveUri('package.json', tmpFolderUri), oldPackageJsonStringified)
     await exec(
       'npm',
-      ['install', '--save-dev', 'eslint', '@lvce-editor/eslint-config', '--ignore-scripts', '--prefer-online', '--cache', uriToPath(tmpCacheFolderUri)],
+      [
+        'install',
+        '--save-dev',
+        'eslint',
+        '@lvce-editor/eslint-config',
+        '--ignore-scripts',
+        '--prefer-online',
+        '--cache',
+        uriToPath(tmpCacheFolderUri),
+      ],
       {
         cwd: tmpFolderUri,
       },

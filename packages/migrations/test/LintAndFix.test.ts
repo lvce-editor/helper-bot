@@ -582,7 +582,13 @@ test('upgrades @lvce-editor/eslint-config to latest version when outdated', asyn
     if (cwd === clonedRepoUri && file === 'npm' && args?.[0] === 'ci') {
       return { exitCode: 0, stderr: '', stdout: '' }
     }
-    if (cwd === clonedRepoUri && file === 'npm' && args?.[0] === 'install' && args?.[1] === '--save-dev' && args?.[2] === '@lvce-editor/eslint-config@4.3.0') {
+    if (
+      cwd === clonedRepoUri &&
+      file === 'npm' &&
+      args?.[0] === 'install' &&
+      args?.[1] === '--save-dev' &&
+      args?.[2] === '@lvce-editor/eslint-config@4.3.0'
+    ) {
       // Simulate upgrading @lvce-editor/eslint-config
       const updatedPackageJson = {
         ...oldPackageJson,
@@ -630,7 +636,11 @@ test('upgrades @lvce-editor/eslint-config to latest version when outdated', asyn
     statusCode: 201,
   })
   // Should upgrade @lvce-editor/eslint-config to latest version
-  expect(mockExecFn).toHaveBeenCalledWith('npm', ['install', '--save-dev', '@lvce-editor/eslint-config@4.3.0'], expect.objectContaining({ cwd: clonedRepoUri }))
+  expect(mockExecFn).toHaveBeenCalledWith(
+    'npm',
+    ['install', '--save-dev', '@lvce-editor/eslint-config@4.3.0'],
+    expect.objectContaining({ cwd: clonedRepoUri }),
+  )
   expect(mockFetch).toHaveBeenCalledWith('https://registry.npmjs.org/@lvce-editor/eslint-config/latest')
 })
 
@@ -725,7 +735,13 @@ test('installs @lvce-editor/eslint-config at latest version when not installed',
     if (cwd === clonedRepoUri && file === 'npm' && args?.[0] === 'ci') {
       return { exitCode: 0, stderr: '', stdout: '' }
     }
-    if (cwd === clonedRepoUri && file === 'npm' && args?.[0] === 'install' && args?.[1] === '--save-dev' && args?.[2] === '@lvce-editor/eslint-config@4.3.0') {
+    if (
+      cwd === clonedRepoUri &&
+      file === 'npm' &&
+      args?.[0] === 'install' &&
+      args?.[1] === '--save-dev' &&
+      args?.[2] === '@lvce-editor/eslint-config@4.3.0'
+    ) {
       // Simulate installing @lvce-editor/eslint-config
       const updatedPackageJson = {
         ...oldPackageJson,
@@ -773,6 +789,10 @@ test('installs @lvce-editor/eslint-config at latest version when not installed',
     statusCode: 201,
   })
   // Should install @lvce-editor/eslint-config at latest version
-  expect(mockExecFn).toHaveBeenCalledWith('npm', ['install', '--save-dev', '@lvce-editor/eslint-config@4.3.0'], expect.objectContaining({ cwd: clonedRepoUri }))
+  expect(mockExecFn).toHaveBeenCalledWith(
+    'npm',
+    ['install', '--save-dev', '@lvce-editor/eslint-config@4.3.0'],
+    expect.objectContaining({ cwd: clonedRepoUri }),
+  )
   expect(mockFetch).toHaveBeenCalledWith('https://registry.npmjs.org/@lvce-editor/eslint-config/latest')
 })

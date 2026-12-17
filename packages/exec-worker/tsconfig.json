@@ -8,7 +8,7 @@
     "module": "nodenext",
     "noImplicitAny": true,
     "noUncheckedSideEffectImports": true,
-    "target": "ESNext",
+    "target": "esnext",
     "types": ["node"],
     "moduleResolution": "nodenext",
     "skipDefaultLibCheck": true,
