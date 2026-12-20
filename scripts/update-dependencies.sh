@@ -16,7 +16,8 @@ fi
 
 function updateDependencies {
   echo "updating dependencies..."
-  ncu -u -x probot -x @babel/preset-typescript -x typescript -x @octokit/openapi-types
+  ncu -u --cooldown 7 --reject "@lvce-editor/*" -x probot -x @babel/preset-typescript -x typescript -x @octokit/openapi-types &&
+  ncu -u --filter "@lvce-editor/*"
 }
 
                                                        updateDependencies &&
