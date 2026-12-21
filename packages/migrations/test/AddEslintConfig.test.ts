@@ -18,7 +18,7 @@ test('creates eslint.config.js when it does not exist', async () => {
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/add-eslint-config',
     changedFiles: [
       {
@@ -55,7 +55,7 @@ test('skips if eslint.config.js already exists', async () => {
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',

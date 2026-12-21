@@ -73,11 +73,11 @@ test('updates branch rulesets successfully', async (): Promise<void> => {
     repo: 'test-repo',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     updatedClassicProtection: false,
     updatedRulesets: 1,
   })
-  expect(scope.pendingMocks()).toEqual([])
+  expect(scope.pendingMocks()).toStrictEqual([])
 })
 
 test('updates classic branch protection when no rulesets', async (): Promise<void> => {
@@ -118,11 +118,11 @@ test('updates classic branch protection when no rulesets', async (): Promise<voi
     repo: 'test-repo',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     updatedClassicProtection: true,
     updatedRulesets: 0,
   })
-  expect(scope.pendingMocks()).toEqual([])
+  expect(scope.pendingMocks()).toStrictEqual([])
 })
 
 test('skips update when no changes needed', async (): Promise<void> => {
@@ -164,11 +164,11 @@ test('skips update when no changes needed', async (): Promise<void> => {
     repo: 'test-repo',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     updatedClassicProtection: false,
     updatedRulesets: 0,
   })
-  expect(scope.pendingMocks()).toEqual([])
+  expect(scope.pendingMocks()).toStrictEqual([])
 })
 
 test('handles 404 when rulesets not available', async (): Promise<void> => {
@@ -207,11 +207,11 @@ test('handles 404 when rulesets not available', async (): Promise<void> => {
     repo: 'test-repo',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     updatedClassicProtection: true,
     updatedRulesets: 0,
   })
-  expect(scope.pendingMocks()).toEqual([])
+  expect(scope.pendingMocks()).toStrictEqual([])
 })
 
 test('handles organization rulesets', async (): Promise<void> => {
@@ -260,11 +260,11 @@ test('handles organization rulesets', async (): Promise<void> => {
     repo: 'test-repo',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     updatedClassicProtection: false,
     updatedRulesets: 1,
   })
-  expect(scope.pendingMocks()).toEqual([])
+  expect(scope.pendingMocks()).toStrictEqual([])
 })
 
 test('updates required_status_checks.required_checks format', async (): Promise<void> => {
@@ -313,11 +313,11 @@ test('updates required_status_checks.required_checks format', async (): Promise<
     repo: 'test-repo',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     updatedClassicProtection: false,
     updatedRulesets: 1,
   })
-  expect(scope.pendingMocks()).toEqual([])
+  expect(scope.pendingMocks()).toStrictEqual([])
 })
 
 test('handles classic protection 404', async (): Promise<void> => {
@@ -342,11 +342,11 @@ test('handles classic protection 404', async (): Promise<void> => {
     repo: 'test-repo',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     updatedClassicProtection: false,
     updatedRulesets: 0,
   })
-  expect(scope.pendingMocks()).toEqual([])
+  expect(scope.pendingMocks()).toStrictEqual([])
 })
 
 test('handles classic protection without required_status_checks', async (): Promise<void> => {
@@ -375,11 +375,11 @@ test('handles classic protection without required_status_checks', async (): Prom
     repo: 'test-repo',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     updatedClassicProtection: false,
     updatedRulesets: 0,
   })
-  expect(scope.pendingMocks()).toEqual([])
+  expect(scope.pendingMocks()).toStrictEqual([])
 })
 
 test('updates macos required check contexts from 15 to 26', async (): Promise<void> => {
@@ -407,7 +407,7 @@ test('updates macos required check contexts from 15 to 26', async (): Promise<vo
       ],
     })
     .patch('/repos/test-owner/test-repo/rulesets/4', (body) => {
-      expect(body.rules[0].parameters.checks).toEqual(['pr-macos-26'])
+      expect(body.rules[0].parameters.checks).toStrictEqual(['pr-macos-26'])
       return true
     })
     .reply(200, {
@@ -428,9 +428,9 @@ test('updates macos required check contexts from 15 to 26', async (): Promise<vo
     repo: 'test-repo',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     updatedClassicProtection: false,
     updatedRulesets: 1,
   })
-  expect(scope.pendingMocks()).toEqual([])
+  expect(scope.pendingMocks()).toStrictEqual([])
 })

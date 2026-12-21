@@ -109,7 +109,7 @@ test('applies migration result successfully with file changes', async (): Promis
     repo: 'test-repo',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'migration-branch',
     changedFiles: 1,
     message: 'Migration completed successfully',
@@ -165,7 +165,7 @@ test('applies branch protection modernization commands without creating a pull r
     ],
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: 0,
     data: {
@@ -232,7 +232,7 @@ test('applies branch protection check update commands without creating a pull re
     ],
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: 0,
     data: {
@@ -386,7 +386,7 @@ test('applies repo commands after opening the migration pull request and before 
     ],
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'migration-branch',
     changedFiles: 1,
     data: {
@@ -396,7 +396,7 @@ test('applies repo commands after opening the migration pull request and before 
     pullRequestNumber: 321,
     status: 'success',
   })
-  expect(events).toEqual(['pull-request', 'rulesets', 'auto-merge'])
+  expect(events).toStrictEqual(['pull-request', 'rulesets', 'auto-merge'])
   expect(scope.isDone()).toBe(true)
 })
 
@@ -488,7 +488,7 @@ test('handles file creation', async (): Promise<void> => {
     repo: 'test-repo',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'migration-branch',
     changedFiles: 1,
     message: 'Migration completed successfully',
@@ -594,7 +594,7 @@ test('handles file deletion', async (): Promise<void> => {
     repo: 'test-repo',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'migration-branch',
     changedFiles: 1,
     message: 'Migration completed successfully',
@@ -746,7 +746,7 @@ test('handles multiple files', async (): Promise<void> => {
     repo: 'test-repo',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'migration-branch',
     changedFiles: 2,
     message: 'Migration completed successfully',

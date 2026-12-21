@@ -29,7 +29,7 @@ export default [...config.default, ...actions.default]
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/modernize-spellcheck',
     changedFiles: [
       {
@@ -70,7 +70,7 @@ export default [...config.default, { rules: { 'no-console': 'warn' } }]
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/modernize-spellcheck',
     changedFiles: [
       {
@@ -110,7 +110,7 @@ export default [...config.default, { rules: { '@cspell/spellchecker': 'off' } }]
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',
@@ -133,7 +133,7 @@ test('handles eslint.config.js not existing', async () => {
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',
@@ -173,7 +173,7 @@ export default [
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/modernize-spellcheck',
     changedFiles: [
       {

@@ -61,7 +61,7 @@ test('updates dependency successfully', async () => {
     toRepo: 'test-worker',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: expect.any(String),
     changedFiles: [
       {
@@ -137,7 +137,7 @@ test('updates scoped asName dependency successfully', async () => {
     toRepo: 'editor-worker',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/update-lvce-editor-server-to-2.0.0',
     changedFiles: [
       {
@@ -174,7 +174,7 @@ test('validates missing fromRepo parameter', async () => {
     toRepo: 'test-worker',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     changedFiles: [],
     errorCode: 'VALIDATION_ERROR',
     errorMessage: 'Invalid or missing fromRepo parameter',
@@ -201,7 +201,7 @@ test('validates missing toRepo parameter', async () => {
     toRepo: '',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     changedFiles: [],
     errorCode: 'VALIDATION_ERROR',
     errorMessage: 'Invalid or missing toRepo parameter',
@@ -228,7 +228,7 @@ test('validates missing toFolder parameter', async () => {
     toRepo: 'test-worker',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     changedFiles: [],
     errorCode: 'VALIDATION_ERROR',
     errorMessage: 'Invalid or missing toFolder parameter',
@@ -255,7 +255,7 @@ test('validates missing tagName parameter', async () => {
     toRepo: 'test-worker',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     changedFiles: [],
     errorCode: 'VALIDATION_ERROR',
     errorMessage: 'Invalid or missing tagName parameter',
@@ -282,7 +282,7 @@ test('validates missing repositoryOwner parameter', async () => {
     toRepo: 'test-worker',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     changedFiles: [],
     errorCode: 'VALIDATION_ERROR',
     errorMessage: 'Invalid or missing repositoryOwner parameter',
@@ -308,7 +308,7 @@ test('validates missing clonedRepoUri parameter', async () => {
     toRepo: 'test-worker',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     changedFiles: [],
     errorCode: 'VALIDATION_ERROR',
     errorMessage: 'Invalid or missing clonedRepoUri parameter',
@@ -336,7 +336,7 @@ test('validates invalid asName parameter', async () => {
     toRepo: 'test-worker',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     changedFiles: [],
     errorCode: 'VALIDATION_ERROR',
     errorMessage: 'Invalid asName parameter (must be a non-empty string if provided)',
@@ -366,7 +366,7 @@ test('handles missing package.json', async () => {
     toRepo: 'test-worker',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',
@@ -410,7 +410,7 @@ test('handles dependency not found in package.json', async () => {
     toRepo: 'test-worker',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',
@@ -454,7 +454,7 @@ test('handles dependency already at target version', async () => {
     toRepo: 'test-worker',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',
@@ -522,7 +522,7 @@ test('uses asName when provided', async () => {
     toRepo: 'lvce-editor',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: expect.any(String),
     changedFiles: [
       {
@@ -597,7 +597,7 @@ test('handles devDependencies', async () => {
     toRepo: 'test-worker',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: expect.any(String),
     changedFiles: [
       {

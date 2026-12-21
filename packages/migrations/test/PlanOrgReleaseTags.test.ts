@@ -121,7 +121,7 @@ const requestArchivedDisabledAndForkRepos = async (route: string): Promise<unkno
 test('plans a minor tag upgrade for a repo with recent commits since latest semver tag', async () => {
   const plan = await planExampleRepo()
 
-  expect(plan).toEqual({
+  expect(plan).toStrictEqual({
     entries: [
       {
         commitCountSinceLatestTag: 2,
@@ -188,7 +188,7 @@ test('filters configured excluded repositories before planning', async () => {
 
   expect(plan.entries).toHaveLength(1)
   expect(plan.entries[0].repository).toBe('lvce-editor/example')
-  expect(plan.summary).toEqual({
+  expect(plan.summary).toStrictEqual({
     scanned: 1,
     skipped: 0,
     upgrade: 1,
@@ -305,7 +305,7 @@ test('skips archived, disabled, and fork repositories', async () => {
     OctokitConstructor,
   })
 
-  expect(plan.entries).toEqual([
+  expect(plan.entries).toStrictEqual([
     {
       defaultBranch: 'main',
       nonUpgradeReason: 'repository archived',

@@ -12,7 +12,7 @@ test('wrapFunction handles successful function execution', async (): Promise<voi
     repositoryOwner: 'test-owner',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     data: 'test-owner/test-repo',
     type: 'success',
   })
@@ -29,7 +29,7 @@ test('wrapFunction handles function errors', async (): Promise<void> => {
     repositoryOwner: 'test-owner',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     error: 'Something went wrong',
     type: 'error',
   })
@@ -53,7 +53,7 @@ test('wrapFunction passes through all options', async (): Promise<void> => {
     repositoryOwner: 'test-owner',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     data: {
       branch: 'develop',
       githubToken: 'secret-token',
@@ -75,7 +75,7 @@ test('wrapFunction handles non-Error exceptions', async (): Promise<void> => {
     repositoryOwner: 'test-owner',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     error: 'string error',
     type: 'error',
   })

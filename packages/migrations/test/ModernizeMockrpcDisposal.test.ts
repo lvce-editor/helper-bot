@@ -98,7 +98,7 @@ test('some test', () => {
     repositoryOwner: 'test-owner',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: expect.stringMatching(/^modernize-mockrpc-disposal-\d+$/),
     changedFiles: expect.arrayContaining([
       expect.objectContaining({ path: 'package.json' }),
@@ -161,7 +161,7 @@ test('handles missing files gracefully', async () => {
     repositoryOwner: 'test-owner',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',
@@ -216,7 +216,7 @@ test('some test', () => {
     repositoryOwner: 'test-owner',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',
@@ -271,7 +271,7 @@ test('handles npm fetch failures gracefully', async () => {
     repositoryOwner: 'test-owner',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     changedFiles: [],
     errorCode: 'UPDATE_DEPENDENCIES_FAILED',
     errorMessage: 'Failed to fetch latest version for @lvce-editor/rpc: Internal Server Error',
@@ -324,7 +324,7 @@ test('handles network errors during npm fetch', async () => {
     repositoryOwner: 'test-owner',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     changedFiles: [],
     errorCode: 'UPDATE_DEPENDENCIES_FAILED',
     errorMessage: 'Network timeout',

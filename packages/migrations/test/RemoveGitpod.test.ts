@@ -33,7 +33,7 @@ Follow these steps.`,
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/remove-gitpod',
     changedFiles: [
       {
@@ -89,7 +89,7 @@ Follow these steps.`,
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/remove-gitpod',
     changedFiles: [
       {
@@ -131,7 +131,7 @@ Follow these steps.`,
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/remove-gitpod',
     changedFiles: [
       {
@@ -165,7 +165,7 @@ test('returns empty result when no Gitpod files or README references exist', asy
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',

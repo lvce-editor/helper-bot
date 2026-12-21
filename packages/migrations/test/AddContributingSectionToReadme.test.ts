@@ -27,7 +27,7 @@ Some project description.`
     repositoryOwner: 'lvce-editor',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/add-contributing-section-to-readme',
     changedFiles: [
       {
@@ -77,7 +77,7 @@ Already here.`
     repositoryOwner: 'lvce-editor',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',
@@ -100,7 +100,7 @@ test('handles missing README files', async () => {
     repositoryOwner: 'lvce-editor',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',

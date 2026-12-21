@@ -63,7 +63,7 @@ test('generates new package files with updated dependency', async () => {
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/update-shared-to-2.0.0',
     changedFiles: [
       {
@@ -126,7 +126,7 @@ test('handles missing package.json', async () => {
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',
@@ -227,7 +227,7 @@ test.each([true, false])('updates the workspace root lockfile with nested lockfi
     for (const [path, content] of Object.entries(originalFiles)) {
       const copied = await mockFs.readFile(resolveUri(path, temporaryRoot), 'utf8')
       const expected = path === packageJsonPath ? { dependencies: { '@lvce-editor/shared': '^2.0.0' }, name: 'renderer' } : JSON.parse(content)
-      expect(JSON.parse(copied)).toEqual(expected)
+      expect(JSON.parse(copied)).toStrictEqual(expected)
     }
     for (const path of ['node_modules/ignored/package.json', '.git/package.json', 'src/index.js']) {
       await expect(mockFs.readFile(resolveUri(path, temporaryRoot), 'utf8')).rejects.toThrow('ENOENT')
@@ -249,7 +249,7 @@ test.each([true, false])('updates the workspace root lockfile with nested lockfi
     repositoryOwner: 'test',
   })
   expect(result.status).toBe('success')
-  expect(result.changedFiles).toEqual(
+  expect(result.changedFiles).toStrictEqual(
     expect.arrayContaining([
       { content: '{"updatedRootLock":true}', path: 'package-lock.json' },
       { content: expect.stringContaining('^2.0.0'), path: packageJsonPath },

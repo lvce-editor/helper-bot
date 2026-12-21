@@ -21,7 +21,7 @@ test('skips when package.json does not exist', async () => {
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',
@@ -53,7 +53,7 @@ test('skips when typescript is not in root package.json', async () => {
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',
@@ -94,7 +94,7 @@ test('skips when typescript major version is already 6 or higher', async () => {
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',
@@ -155,7 +155,7 @@ test('updates typescript to version 6 when current major is lower', async () => 
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/modernize-typescript',
     changedFiles: [
       {

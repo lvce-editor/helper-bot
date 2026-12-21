@@ -44,7 +44,7 @@ test('creates pull request successfully', async (): Promise<void> => {
     title: 'Test PR',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     pullRequestNumber: 123,
   })
   expect(scope.isDone()).toBe(true)

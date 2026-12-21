@@ -31,7 +31,7 @@ test('creates tag ref successfully', async (): Promise<void> => {
     tag: 'v1.3.0',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     message: 'Created tag v1.3.0',
     status: 'created',
   })
@@ -56,7 +56,7 @@ test('skips when tag ref already exists', async (): Promise<void> => {
     tag: 'v1.3.0',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     message: 'Tag v1.3.0 already exists',
     status: 'skipped',
   })

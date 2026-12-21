@@ -53,7 +53,7 @@ test('updates moduleResolution and module in e2e tsconfig', async () => {
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/modernize-tsconfig',
     changedFiles: [
       {
@@ -108,7 +108,7 @@ test('creates compilerOptions when missing', async () => {
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/modernize-tsconfig',
     changedFiles: [
       {
@@ -161,7 +161,7 @@ test('skips when values are already modernized', async () => {
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',
@@ -189,7 +189,7 @@ test('handles missing tsconfig file', async () => {
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',

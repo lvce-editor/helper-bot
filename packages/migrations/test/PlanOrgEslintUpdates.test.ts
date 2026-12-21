@@ -78,8 +78,8 @@ test('sequentially plans eslint updates and disposes each cloned repository', as
     OctokitConstructor: createMockOctokitConstructor(repositories),
   })
 
-  expect(events).toEqual(['clone:outdated', 'dispose:outdated', 'clone:current', 'dispose:current'])
-  expect(plan).toEqual({
+  expect(events).toStrictEqual(['clone:outdated', 'dispose:outdated', 'clone:current', 'dispose:current'])
+  expect(plan).toStrictEqual({
     entries: [
       {
         currentVersions: {

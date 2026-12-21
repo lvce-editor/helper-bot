@@ -34,7 +34,7 @@ RUN nvm install 18.0.0 \\
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/update-node-version',
     changedFiles: [
       {
@@ -78,7 +78,7 @@ RUN nvm install 24.16.0 \\
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',
@@ -101,7 +101,7 @@ test('handles missing .gitpod.Dockerfile', async () => {
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',

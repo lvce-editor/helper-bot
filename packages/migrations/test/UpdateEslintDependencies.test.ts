@@ -51,7 +51,7 @@ test('updates eslint and eslint config together and returns only package files',
     ['install', '--save-dev', 'eslint@10.7.0', '@lvce-editor/eslint-config@16.4.0', '--ignore-scripts', '--prefer-online'],
     { cwd: clonedRepoUri },
   )
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/update-eslint-10.7.0-eslint-config-16.4.0',
     changedFiles: [
       { content: newPackageJsonContent, path: 'package.json' },

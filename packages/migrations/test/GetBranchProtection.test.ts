@@ -45,7 +45,7 @@ test('returns rulesets when available', async (): Promise<void> => {
     repositoryOwner: 'test-owner',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     changedFiles: [],
     data: {
       data: [
@@ -97,7 +97,7 @@ test('returns classic branch protection when rulesets not available', async (): 
     repositoryOwner: 'test-owner',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     changedFiles: [],
     data: {
       data: {
@@ -141,7 +141,7 @@ test('returns none when no branch protection is enabled', async (): Promise<void
     repositoryOwner: 'test-owner',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     changedFiles: [],
     data: {
       data: null,
@@ -185,7 +185,7 @@ test('uses custom branch name', async (): Promise<void> => {
     repositoryOwner: 'test-owner',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     changedFiles: [],
     data: {
       data: {

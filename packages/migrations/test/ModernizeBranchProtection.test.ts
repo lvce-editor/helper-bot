@@ -14,7 +14,7 @@ test('returns a declarative repo command for the default branch', async (): Prom
     repositoryOwner: 'test-owner',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     changedFiles: [],
     data: {
       branch: 'main',
@@ -44,7 +44,7 @@ test('uses the provided branch in the repo command', async (): Promise<void> => 
     repositoryOwner: 'test-owner',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     changedFiles: [],
     data: {
       branch: 'develop',

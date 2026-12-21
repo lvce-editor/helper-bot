@@ -48,7 +48,7 @@ test('runs update-dependencies.sh and detects changed files', async () => {
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: expect.stringMatching(/^feature\/update-dependencies-\d+$/),
     changedFiles: [
       {
@@ -102,7 +102,7 @@ test('returns empty result when no files changed', async () => {
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',
@@ -130,7 +130,7 @@ test('handles missing package.json', async () => {
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',
@@ -168,7 +168,7 @@ test('handles missing update-dependencies.sh', async () => {
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',
@@ -222,7 +222,7 @@ test('runs update-dependencies.sh when it exists', async () => {
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: expect.stringMatching(/^feature\/update-dependencies-\d+$/),
     changedFiles: [
       {
@@ -277,7 +277,7 @@ test('handles update-dependencies.sh failure', async () => {
   const errorResult: MigrationErrorResult = result as MigrationErrorResult
   expect(errorResult.errorCode).toBe('UPDATE_DEPENDENCIES_FAILED')
   expect(errorResult.errorMessage).toContain('Failed to execute scripts/update-dependencies.sh')
-  expect(errorResult.changedFiles).toEqual([])
+  expect(errorResult.changedFiles).toStrictEqual([])
 })
 
 test('handles multiple changed files', async () => {
@@ -548,7 +548,7 @@ test('handles git status with short lines', async () => {
   })
 
   expect(result.status).toBe('success')
-  expect(result.changedFiles).toEqual([])
+  expect(result.changedFiles).toStrictEqual([])
 })
 
 test('handles file read error', async () => {

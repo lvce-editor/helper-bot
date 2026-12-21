@@ -62,7 +62,7 @@ test('writes a manifest and changed files for a successful migration run', async
   const manifestContent = await readFile(join(outputDir, 'manifest.json'), 'utf8')
   const fileContent = await readFile(join(outputDir, 'files', 'packages', 'website', 'config.json'), 'utf8')
 
-  expect(JSON.parse(manifestContent)).toEqual({
+  expect(JSON.parse(manifestContent)).toStrictEqual({
     baseBranch: 'main',
     branchName: 'feature/update-website-config',
     commitMessage: 'feature: update website config',
@@ -73,7 +73,7 @@ test('writes a manifest and changed files for a successful migration run', async
     targetRepository: 'lvce-editor/lvce-editor.github.io',
   })
   expect(fileContent).toBe('{\n  "version": "1.0.0"\n}\n')
-  expect(calls).toEqual([
+  expect(calls).toStrictEqual([
     [
       '/migrations2/update-website-config',
       {
@@ -99,7 +99,7 @@ test('writes deleted file paths to the manifest without creating file entries', 
 
   const manifestContent = await readFile(join(outputDir, 'manifest.json'), 'utf8')
 
-  expect(JSON.parse(manifestContent)).toEqual({
+  expect(JSON.parse(manifestContent)).toStrictEqual({
     branchName: 'feature/remove-gitpod-yml',
     commitMessage: 'ci: remove .gitpod.yml',
     deletedFiles: ['.gitpod.yml'],
@@ -142,7 +142,7 @@ test('writes repo commands to the manifest', async () => {
 
   const manifestContent = await readFile(join(outputDir, 'manifest.json'), 'utf8')
 
-  expect(JSON.parse(manifestContent)).toEqual({
+  expect(JSON.parse(manifestContent)).toStrictEqual({
     data: {
       branch: 'main',
       message: 'Queued branch protection modernization',
@@ -198,7 +198,7 @@ test('writes update branch protection checks commands to the manifest', async ()
 
   const manifestContent = await readFile(join(outputDir, 'manifest.json'), 'utf8')
 
-  expect(JSON.parse(manifestContent)).toEqual({
+  expect(JSON.parse(manifestContent)).toStrictEqual({
     commitMessage: 'feature: update runner versions',
     migrationId: '/migrations2/update-ci-versions',
     pullRequestTitle: 'feature: update runner versions',
@@ -297,12 +297,12 @@ test('writes release plan repository summary arrays to the manifest', async () =
 
   expect(Object.keys(manifest).at(0)).toBe('repositoriesToUpgrade')
   expect(Object.keys(manifest).at(-1)).toBe('repositoriesNotToUpgrade')
-  expect(manifest.repositoriesToUpgrade).toEqual(['lvce-editor/prettier', 'lvce-editor/git'])
-  expect(manifest.repositoriesNotToUpgrade).toEqual(['lvce-editor/theme-ayu'])
-  expect(manifest.repositoriesToUpgrade).toEqual(
+  expect(manifest.repositoriesToUpgrade).toStrictEqual(['lvce-editor/prettier', 'lvce-editor/git'])
+  expect(manifest.repositoriesNotToUpgrade).toStrictEqual(['lvce-editor/theme-ayu'])
+  expect(manifest.repositoriesToUpgrade).toStrictEqual(
     (manifest.data as { readonly releasePlan: ReleasePlan }).releasePlan.entries.filter((entry) => entry.upgrade).map((entry) => entry.repository),
   )
-  expect(manifest.repositoriesNotToUpgrade).toEqual(
+  expect(manifest.repositoriesNotToUpgrade).toStrictEqual(
     (manifest.data as { readonly releasePlan: ReleasePlan }).releasePlan.entries.filter((entry) => !entry.upgrade).map((entry) => entry.repository),
   )
 })
@@ -337,8 +337,8 @@ test('writes eslint update plan repository summary arrays to the manifest', asyn
   })
 
   const manifest = JSON.parse(await readFile(join(outputDir, 'manifest.json'), 'utf8'))
-  expect(manifest.repositoriesToUpgrade).toEqual(['lvce-editor/outdated'])
-  expect(manifest.repositoriesNotToUpgrade).toEqual(['lvce-editor/current'])
+  expect(manifest.repositoriesToUpgrade).toStrictEqual(['lvce-editor/outdated'])
+  expect(manifest.repositoriesNotToUpgrade).toStrictEqual(['lvce-editor/current'])
 })
 
 test('writes an error manifest when the target repository is outside lvce-editor', async () => {
@@ -357,13 +357,13 @@ test('writes an error manifest when the target repository is outside lvce-editor
 
   const manifestContent = await readFile(join(outputDir, 'manifest.json'), 'utf8')
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     changedFiles: [],
     errorMessage: 'Target repository must belong to lvce-editor',
     status: 'error',
     statusCode: 500,
   })
-  expect(JSON.parse(manifestContent)).toEqual({
+  expect(JSON.parse(manifestContent)).toStrictEqual({
     errorMessage: 'Target repository must belong to lvce-editor',
     migrationId: '/migrations2/update-website-config',
     requestId: 'request-3',
