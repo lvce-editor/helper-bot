@@ -27,7 +27,7 @@ test('sets license to MIT when not set', async () => {
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/clean-package-json',
     changedFiles: [
       {
@@ -68,7 +68,7 @@ test('removes empty keywords array', async () => {
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/clean-package-json',
     changedFiles: [
       {
@@ -107,7 +107,7 @@ test('sets author to Lvce Editor when empty string', async () => {
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/clean-package-json',
     changedFiles: [
       {
@@ -205,7 +205,7 @@ test('returns empty result when no changes needed', async () => {
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',
@@ -228,7 +228,7 @@ test('handles missing package.json', async () => {
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',
@@ -321,7 +321,7 @@ test('preserves keywords array with items', async () => {
   expect(result.status).toBe('success')
   expect(result.statusCode).toBe(201)
   const updatedPackageJson = JSON.parse(result.changedFiles[0].content)
-  expect(updatedPackageJson.keywords).toEqual(['test', 'example'])
+  expect(updatedPackageJson.keywords).toStrictEqual(['test', 'example'])
 })
 
 test('preserves keywords when not an array', async () => {
@@ -405,7 +405,7 @@ test('preserves skip array with items', async () => {
   expect(result.status).toBe('success')
   expect(result.statusCode).toBe(201)
   const updatedPackageJson = JSON.parse(result.changedFiles[0].content)
-  expect(updatedPackageJson.skip).toEqual(['test', 'example'])
+  expect(updatedPackageJson.skip).toStrictEqual(['test', 'example'])
 })
 
 test('preserves skip when not an array', async () => {
@@ -497,7 +497,7 @@ test('preserves author when it is an object', async () => {
   expect(result.status).toBe('success')
   expect(result.statusCode).toBe(201)
   const updatedPackageJson = JSON.parse(result.changedFiles[0].content)
-  expect(updatedPackageJson.author).toEqual({
+  expect(updatedPackageJson.author).toStrictEqual({
     email: 'john@example.com',
     name: 'John Doe',
   })
@@ -594,8 +594,8 @@ test('handles complex package.json with all fields', async () => {
   expect(updatedPackageJson.version).toBe('1.0.0')
   expect(updatedPackageJson.description).toBe('A test package')
   expect(updatedPackageJson.main).toBe('index.js')
-  expect(updatedPackageJson.scripts).toEqual({ test: 'jest' })
-  expect(updatedPackageJson.dependencies).toEqual({ lodash: '^4.17.21' })
+  expect(updatedPackageJson.scripts).toStrictEqual({ test: 'jest' })
+  expect(updatedPackageJson.dependencies).toStrictEqual({ lodash: '^4.17.21' })
 })
 
 test('returns correct branch name and commit message', async () => {
@@ -684,7 +684,7 @@ test('preserves test-tokenize.skip array with items', async () => {
   expect(result.status).toBe('success')
   expect(result.statusCode).toBe(201)
   const updatedPackageJson = JSON.parse(result.changedFiles[0].content)
-  expect(updatedPackageJson['test-tokenize'].skip).toEqual(['test', 'example'])
+  expect(updatedPackageJson['test-tokenize'].skip).toStrictEqual(['test', 'example'])
 })
 
 test('preserves test-tokenize.skip when not an array', async () => {
@@ -744,7 +744,7 @@ test('preserves test-tokenize when skip does not exist', async () => {
   expect(result.status).toBe('success')
   expect(result.statusCode).toBe(201)
   const updatedPackageJson = JSON.parse(result.changedFiles[0].content)
-  expect(updatedPackageJson['test-tokenize']).toEqual({ other: 'value' })
+  expect(updatedPackageJson['test-tokenize']).toStrictEqual({ other: 'value' })
 })
 
 test('removes empty test-tokenize.skip array along with other changes', async () => {

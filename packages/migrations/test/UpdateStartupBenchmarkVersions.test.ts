@@ -31,7 +31,7 @@ test('updates versions.json with the latest 250 server versions', async () => {
     repositoryOwner: 'lvce-editor',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/update-startup-benchmark-versions',
     changedFiles: [
       {
@@ -64,7 +64,7 @@ test('returns an empty result when versions.json is already current', async () =
     repositoryOwner: 'lvce-editor',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',
@@ -84,7 +84,7 @@ test('rejects other repositories', async () => {
     repositoryOwner: 'lvce-editor',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     changedFiles: [],
     errorCode: 'VALIDATION_ERROR',
     errorMessage: 'This migration can only be run on repository "lvce-startup-benchmark", but got "other-repository"',
@@ -111,7 +111,7 @@ test('returns an error when updating versions fails', async () => {
     repositoryOwner: 'lvce-editor',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     changedFiles: [],
     errorCode: 'UPDATE_STARTUP_BENCHMARK_VERSIONS_FAILED',
     errorMessage: 'npm registry unavailable',

@@ -38,7 +38,7 @@ jobs:
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',
@@ -76,7 +76,7 @@ jobs:
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/add-oidc-permissions-to-workflow',
     changedFiles: [
       {
@@ -117,7 +117,7 @@ test('handles missing release.yml file', async () => {
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',

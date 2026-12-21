@@ -21,7 +21,7 @@ test('returns empty result when release.yml does not exist', async (): Promise<v
 
   const result = await createPrereleaseBeforeRelease(options)
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',
@@ -67,7 +67,7 @@ jobs:
 
   const result = await createPrereleaseBeforeRelease(options)
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',
@@ -120,7 +120,7 @@ jobs:
 
   const result = await createPrereleaseBeforeRelease(options)
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/create-prerelease-before-release',
     changedFiles: [
       {
@@ -174,7 +174,7 @@ jobs:
 
   const result = await createPrereleaseBeforeRelease(options)
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/create-prerelease-before-release',
     changedFiles: [
       {
@@ -215,7 +215,7 @@ jobs:
 
   const result = await createPrereleaseBeforeRelease(options)
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/create-prerelease-before-release',
     changedFiles: expect.any(Array),
     commitMessage: 'feature: create prerelease before final release',

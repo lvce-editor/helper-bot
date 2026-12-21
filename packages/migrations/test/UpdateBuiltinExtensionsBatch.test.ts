@@ -46,7 +46,7 @@ test('updates multiple builtin extensions in one migration', async () => {
     ],
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/update-builtin-extensions',
     changedFiles: [
       {
@@ -71,6 +71,6 @@ test('returns no changes when none of the released repositories are builtin exte
     updates: [{ repositoryName: 'helper-bot', tagName: 'v8.20.0' }],
   })
 
-  expect(result.changedFiles).toEqual([])
+  expect(result.changedFiles).toStrictEqual([])
   expect(result.statusCode).toBe(200)
 })

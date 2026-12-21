@@ -74,7 +74,7 @@ test('commits files successfully', async (): Promise<void> => {
     repo: 'test-repo',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     commitSha: 'new-commit-sha',
   })
   expect(scope.isDone()).toBe(true)
@@ -151,7 +151,7 @@ test('handles custom file mode and type', async (): Promise<void> => {
     repo: 'test-repo',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     commitSha: 'new-commit-sha',
   })
   expect(scope.isDone()).toBe(true)

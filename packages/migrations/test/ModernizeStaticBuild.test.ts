@@ -29,7 +29,7 @@ await exportStatic()
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/modernize-static-build',
     changedFiles: [
       {
@@ -72,7 +72,7 @@ await exportStatic()
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/modernize-static-build',
     changedFiles: [
       {
@@ -115,7 +115,7 @@ await exportStatic({root: join(import.meta.dirname, '..')})
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',
@@ -148,7 +148,7 @@ await something()
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',
@@ -181,7 +181,7 @@ exportStatic()
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',
@@ -204,7 +204,7 @@ test('handles missing build-static.js file', async () => {
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',

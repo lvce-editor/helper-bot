@@ -38,7 +38,7 @@ jobs:
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'ci/add-lint-step',
     changedFiles: [
       {
@@ -98,7 +98,7 @@ jobs:
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'ci/add-lint-step',
     changedFiles: [
       {
@@ -158,7 +158,7 @@ jobs:
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'ci/add-lint-step',
     changedFiles: [
       {
@@ -217,7 +217,7 @@ jobs:
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     changedFiles: [],
     errorCode: 'RUN_LINT_IN_CI_FAILED',
     errorMessage: 'pr.yml: No suitable location found to add lint step. Expected to find one of: npm run type-check, npm test, or npm run build',
@@ -258,7 +258,7 @@ jobs:
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',
@@ -281,7 +281,7 @@ test('handles missing workflow files', async () => {
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',
@@ -337,7 +337,7 @@ jobs:
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'ci/add-lint-step',
     changedFiles: [
       {
@@ -414,7 +414,7 @@ jobs:
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'ci/add-lint-step',
     changedFiles: [
       {
@@ -468,7 +468,7 @@ jobs:
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'ci/add-lint-step',
     changedFiles: [
       {
@@ -535,7 +535,7 @@ jobs:
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     changedFiles: [],
     errorCode: 'RUN_LINT_IN_CI_FAILED',
     errorMessage: 'pr.yml: No suitable location found to add lint step. Expected to find one of: npm run type-check, npm test, or npm run build',
@@ -581,7 +581,7 @@ jobs:
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'ci/add-lint-step',
     changedFiles: [
       {
@@ -642,7 +642,7 @@ steps:
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'ci/add-lint-step',
     changedFiles: [
       {
@@ -694,7 +694,7 @@ jobs:
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',
@@ -728,7 +728,7 @@ jobs:
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'ci/add-lint-step',
     changedFiles: [
       {

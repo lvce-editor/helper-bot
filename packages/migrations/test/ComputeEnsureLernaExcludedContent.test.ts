@@ -39,7 +39,7 @@ updateDependencies`
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/ensure-lerna-excluded',
     changedFiles: [
       {
@@ -101,7 +101,7 @@ updateDependencies`
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',
@@ -124,7 +124,7 @@ test('handles missing update-dependencies.sh script', async () => {
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',

@@ -26,7 +26,7 @@ test('updates multiple dependencies in one package folder', async () => {
   })
   const mockExecFn = jest.fn<ExecFunction>(async (file, args, options) => {
     expect(file).toBe('npm')
-    expect(args).toEqual(['install', '--ignore-scripts', '--prefer-online'])
+    expect(args).toStrictEqual(['install', '--ignore-scripts', '--prefer-online'])
     expect(options?.cwd).toBe(resolveUri('packages/renderer-worker', clonedRepoUri))
     await mockFs.writeFile(
       resolveUri('packages/renderer-worker/package-lock.json', clonedRepoUri),
@@ -67,7 +67,7 @@ test('updates multiple dependencies in one package folder', async () => {
     ],
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/update-dependencies',
     changedFiles: [
       {
@@ -200,7 +200,7 @@ test('updates multiple package folders', async () => {
   })
 
   expect(result.status).toBe('success')
-  expect(result.changedFiles.map((file) => file.path)).toEqual([
+  expect(result.changedFiles.map((file) => file.path)).toStrictEqual([
     'packages/renderer-worker/package.json',
     'packages/renderer-worker/package-lock.json',
     'packages/shared-process/package.json',
@@ -238,7 +238,11 @@ test('returns the final root workspace lockfile once when updating multiple work
     updates: folders.map((toFolder) => ({ asName: '@lvce-editor/server', fromRepo: 'lvce-editor', tagName: 'v0.114.6', toFolder })),
   })
   expect(result.status).toBe('success')
-  expect(result.changedFiles.map((file) => file.path)).toEqual(['packages/server/package.json', 'package-lock.json', 'packages/other/package.json'])
+  expect(result.changedFiles.map((file) => file.path)).toStrictEqual([
+    'packages/server/package.json',
+    'package-lock.json',
+    'packages/other/package.json',
+  ])
   const lockfile = result.changedFiles.find((file) => file.path === 'package-lock.json')
   expect(JSON.parse(lockfile!.content).installs).toBe(2)
   expect(result.changedFiles.filter((file) => file.path.endsWith('/package.json')).every((file) => file.content.includes('^0.114.6'))).toBe(true)

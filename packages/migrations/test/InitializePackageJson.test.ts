@@ -19,7 +19,7 @@ test('creates package.json when it does not exist', async () => {
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/initialize-package-json',
     changedFiles: [
       {
@@ -62,7 +62,7 @@ test('returns empty result when package.json already exists', async () => {
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',

@@ -36,7 +36,7 @@ test('creates devcontainer.json when it does not exist', async () => {
 
   const changedFile = result.changedFiles[0]
   const content = JSON.parse(changedFile.content)
-  expect(content).toEqual({
+  expect(content).toStrictEqual({
     customizations: {
       vscode: {
         extensions: ['dbaeumer.vscode-eslint', 'esbenp.prettier-vscode'],
@@ -74,7 +74,7 @@ test('returns empty result when devcontainer.json already exists', async () => {
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',

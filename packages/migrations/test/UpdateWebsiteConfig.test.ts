@@ -73,7 +73,7 @@ test('updates both version and currentYear when both are outdated', async () => 
     version: latestVersion,
   }
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/update-website-config',
     changedFiles: [
       {
@@ -133,7 +133,7 @@ test('updates only version when year is already current', async () => {
     version: latestVersion,
   }
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/update-website-config',
     changedFiles: [
       {
@@ -193,7 +193,7 @@ test('updates only currentYear when version is already latest', async () => {
     version: latestVersion,
   }
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/update-website-config',
     changedFiles: [
       {
@@ -247,7 +247,7 @@ test('returns empty result when both version and year are already up to date', a
     repositoryOwner: 'lvce-editor',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',
@@ -275,7 +275,7 @@ test('fails when repository name is not lvce-editor.github.io', async () => {
     repositoryOwner: 'lvce-editor',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     changedFiles: [],
     errorCode: 'VALIDATION_ERROR',
     errorMessage: 'This migration can only be run on repository "lvce-editor.github.io", but got "wrong-repo"',
@@ -302,7 +302,7 @@ test('fails when config file does not exist', async () => {
     repositoryOwner: 'lvce-editor',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     changedFiles: [],
     errorCode: 'VALIDATION_ERROR',
     errorMessage: 'Config file not found at packages/website/config.json',
@@ -348,7 +348,7 @@ test('fails when no releases or tags found', async () => {
     repositoryOwner: 'lvce-editor',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     changedFiles: [],
     errorCode: 'VALIDATION_ERROR',
     errorMessage: 'No releases or tags found for lvce-editor/lvce-editor',
@@ -416,7 +416,7 @@ test('handles tag fallback when no releases found', async () => {
     version: latestVersion,
   }
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/update-website-config',
     changedFiles: [
       {

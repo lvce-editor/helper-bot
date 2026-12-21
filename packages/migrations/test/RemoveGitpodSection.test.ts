@@ -41,7 +41,7 @@ Here's how to use the project.`
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/remove-gitpod-section',
     changedFiles: [
       {
@@ -95,7 +95,7 @@ Here's how to use the project.`
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',
@@ -139,7 +139,7 @@ Here's how to use it.`,
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/remove-gitpod-section',
     changedFiles: [
       {
@@ -171,7 +171,7 @@ test('handles missing README files', async () => {
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',

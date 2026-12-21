@@ -67,7 +67,7 @@ test('adds eslint and @lvce-editor/eslint-config to devDependencies', async () =
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/add-eslint',
     changedFiles: [
       {
@@ -122,7 +122,7 @@ test('handles missing package.json', async () => {
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',
@@ -163,7 +163,7 @@ test('skips if eslint already exists in devDependencies', async () => {
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',
@@ -238,7 +238,7 @@ test('adds eslint when devDependencies exists but eslint is not present', async 
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/add-eslint',
     changedFiles: [
       {

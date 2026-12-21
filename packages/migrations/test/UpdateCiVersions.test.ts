@@ -83,7 +83,7 @@ jobs:
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/update-ci-versions',
     changedFiles: [
       {
@@ -197,7 +197,7 @@ jobs:
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/update-ci-versions',
     changedFiles: [
       {
@@ -265,7 +265,7 @@ jobs:
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/update-ci-versions',
     changedFiles: [
       {
@@ -306,7 +306,7 @@ test('skips non-workflow files', async () => {
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',
@@ -334,7 +334,7 @@ test('returns empty result when no workflows directory exists', async () => {
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',
@@ -378,7 +378,7 @@ jobs:
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',
@@ -437,7 +437,7 @@ jobs:
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/update-ci-versions',
     changedFiles: [
       {
@@ -493,7 +493,7 @@ jobs:
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/update-ci-versions',
     changedFiles: [
       {
@@ -547,7 +547,7 @@ jobs:
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',

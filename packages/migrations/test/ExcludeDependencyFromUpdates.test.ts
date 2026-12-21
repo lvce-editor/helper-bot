@@ -44,7 +44,7 @@ updateDependencies`
 
   const result = await excludeDependencyFromUpdates(createOptions(content))
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/exclude-babel-plugin-typescript-from-updates',
     changedFiles: [
       {
@@ -83,7 +83,7 @@ function updateDependencies {
 
   const result = await excludeDependencyFromUpdates(createOptions(content, 'typescript'))
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/exclude-typescript-from-updates',
     changedFiles: [
       {
@@ -113,7 +113,7 @@ function updateDependencies {
 
   const result = await excludeDependencyFromUpdates(createOptions(content, 'typescript'))
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/exclude-typescript-from-updates',
     changedFiles: [
       {
@@ -143,7 +143,7 @@ function updateDependencies {
 
   const result = await excludeDependencyFromUpdates(createOptions(content))
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',
@@ -163,7 +163,7 @@ function updateDependencies {
 
   const result = await excludeDependencyFromUpdates(createOptions(content))
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/exclude-babel-plugin-typescript-from-updates',
     changedFiles: [
       {
@@ -197,7 +197,7 @@ test('handles missing update-dependencies.sh script', async () => {
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',
@@ -218,7 +218,7 @@ test('validates dependencyName parameter', async () => {
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     changedFiles: [],
     errorCode: 'VALIDATION_ERROR',
     errorMessage: 'Invalid or missing dependencyName parameter',
@@ -238,7 +238,7 @@ test('rejects dependencyName with shell metacharacters', async () => {
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     changedFiles: [],
     errorCode: 'VALIDATION_ERROR',
     errorMessage: 'Invalid dependencyName parameter: only lowercase letters, hyphens, slash, and @ are allowed',
@@ -258,7 +258,7 @@ test('rejects dependencyName with unsupported characters', async () => {
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     changedFiles: [],
     errorCode: 'VALIDATION_ERROR',
     errorMessage: 'Invalid dependencyName parameter: only lowercase letters, hyphens, slash, and @ are allowed',

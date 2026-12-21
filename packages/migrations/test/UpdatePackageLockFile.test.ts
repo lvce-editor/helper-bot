@@ -34,7 +34,7 @@ test('updates top-level package-lock.json with npm install --package-lock-only -
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/update-package-lock-file',
     changedFiles: [
       {
@@ -82,7 +82,7 @@ test('returns empty result when package-lock.json stays unchanged', async () => 
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',
@@ -118,5 +118,5 @@ test('returns error result when npm install fails', async () => {
   const errorResult: MigrationErrorResult = result as MigrationErrorResult
   expect(errorResult.errorCode).toBe('UPDATE_PACKAGE_LOCK_FILE_FAILED')
   expect(errorResult.errorMessage).toContain('npm install failed')
-  expect(errorResult.changedFiles).toEqual([])
+  expect(errorResult.changedFiles).toStrictEqual([])
 })

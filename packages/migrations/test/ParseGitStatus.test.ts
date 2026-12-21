@@ -18,7 +18,7 @@ test.each([
   { description: 'handles copied file', filePath: 'src/original.ts -> src/copy.ts', output: 'C  src/original.ts -> src/copy.ts', status: 'C ' },
   { description: 'handles file with unicode characters in path', filePath: 'src/文件.ts', output: ' M src/文件.ts', status: ' M' },
 ] as const)('$description', ({ filePath, output, status }) => {
-  expect(parseGitStatus(output)).toEqual([{ filePath, status }])
+  expect(parseGitStatus(output)).toStrictEqual([{ filePath, status }])
 })
 
 test('parses multiple files', () => {
@@ -27,7 +27,7 @@ A  src/file2.ts
 ?? src/file3.ts`
   const result = parseGitStatus(output)
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       filePath: 'src/file1.ts',
       status: ' M',
@@ -47,14 +47,14 @@ test('handles empty output', () => {
   const output = ''
   const result = parseGitStatus(output)
 
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })
 
 test('handles output with only newlines', () => {
   const output = '\n'.repeat(3)
   const result = parseGitStatus(output)
 
-  expect(result).toEqual([])
+  expect(result).toStrictEqual([])
 })
 
 test('skips lines that are too short', () => {
@@ -63,7 +63,7 @@ AB
 ??`
   const result = parseGitStatus(output)
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       filePath: 'src/file.ts',
       status: ' M',
@@ -79,7 +79,7 @@ D  src/deleted.ts
 R  src/old.ts -> src/new.ts`
   const result = parseGitStatus(output)
 
-  expect(result).toEqual([
+  expect(result).toStrictEqual([
     {
       filePath: 'src/modified.ts',
       status: ' M',

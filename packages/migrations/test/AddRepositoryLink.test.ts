@@ -29,7 +29,7 @@ test('adds repository link to root extension.json when missing', async () => {
   })
 
   const updatedContent = JSON.parse(result.changedFiles[0].content)
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/add-repository-link',
     changedFiles: [
       {
@@ -70,7 +70,7 @@ test('adds repository link to monorepo extension.json when missing', async () =>
   })
 
   const updatedContent = JSON.parse(result.changedFiles[0].content)
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/add-repository-link',
     changedFiles: [
       {
@@ -117,7 +117,7 @@ test('adds repository link to both root and monorepo extension.json when both ex
   const monorepoFile = result.changedFiles.find((f) => f.path === 'packages/extension/extension.json')
   expect(rootFile).toBeDefined()
   expect(monorepoFile).toBeDefined()
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/add-repository-link',
     changedFiles: [
       {
@@ -167,7 +167,7 @@ test('skips root extension.json when repository already exists', async () => {
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',
@@ -199,7 +199,7 @@ test('skips monorepo extension.json when repository already exists', async () =>
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',
@@ -237,7 +237,7 @@ test('adds repository to root when monorepo already has it', async () => {
   })
 
   const updatedContent = JSON.parse(result.changedFiles[0].content)
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/add-repository-link',
     changedFiles: [
       {
@@ -281,7 +281,7 @@ test('adds repository to monorepo when root already has it', async () => {
   })
 
   const updatedContent = JSON.parse(result.changedFiles[0].content)
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/add-repository-link',
     changedFiles: [
       {
@@ -310,7 +310,7 @@ test('returns empty result when neither extension.json exists', async () => {
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',
@@ -346,7 +346,7 @@ test('returns empty result when both files exist and already have repository', a
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',
@@ -392,7 +392,7 @@ test('preserves all existing properties when adding repository', async () => {
   })
 
   const updatedContent = JSON.parse(result.changedFiles[0].content)
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/add-repository-link',
     changedFiles: [
       {
@@ -411,10 +411,10 @@ test('preserves all existing properties when adding repository', async () => {
   expect(updatedContent.displayName).toBe('My Extension')
   expect(updatedContent.description).toBe('A test extension')
   expect(updatedContent.publisher).toBe('test-publisher')
-  expect(updatedContent.categories).toEqual(['other'])
-  expect(updatedContent.activationEvents).toEqual(['onStartupFinished'])
+  expect(updatedContent.categories).toStrictEqual(['other'])
+  expect(updatedContent.activationEvents).toStrictEqual(['onStartupFinished'])
   expect(updatedContent.main).toBe('./out/extension.js')
-  expect(updatedContent.contributes).toEqual({
+  expect(updatedContent.contributes).toStrictEqual({
     commands: [
       {
         command: 'test.command',
@@ -443,7 +443,7 @@ test('handles extension.json with empty object', async () => {
   })
 
   const updatedContent = JSON.parse(result.changedFiles[0].content)
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/add-repository-link',
     changedFiles: [
       {
@@ -481,7 +481,7 @@ test('handles extension.json with null repository property', async () => {
   })
 
   const updatedContent = JSON.parse(result.changedFiles[0].content)
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/add-repository-link',
     changedFiles: [
       {
@@ -519,7 +519,7 @@ test('handles extension.json with empty string repository property', async () =>
   })
 
   const updatedContent = JSON.parse(result.changedFiles[0].content)
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/add-repository-link',
     changedFiles: [
       {
@@ -552,7 +552,7 @@ test('handles invalid JSON gracefully', async () => {
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     changedFiles: [],
     errorCode: 'ADD_REPOSITORY_LINK_FAILED',
     errorMessage: expect.any(String),
@@ -583,7 +583,7 @@ test('handles repository owner and name with special characters', async () => {
   })
 
   const updatedContent = JSON.parse(result.changedFiles[0].content)
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/add-repository-link',
     changedFiles: [
       {
@@ -619,7 +619,7 @@ test('handles clonedRepoUri without trailing slash', async () => {
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/add-repository-link',
     changedFiles: [
       {
@@ -654,7 +654,7 @@ test('handles clonedRepoUri with trailing slash', async () => {
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/add-repository-link',
     changedFiles: [
       {

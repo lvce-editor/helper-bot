@@ -33,7 +33,7 @@ vscode:
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/remove-gitpod-yml',
     changedFiles: [
       {
@@ -81,7 +81,7 @@ RUN npm install -g pnpm
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/remove-gitpod-yml',
     changedFiles: [
       {
@@ -125,7 +125,7 @@ RUN npm install -g pnpm
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: 'feature/remove-gitpod-yml',
     changedFiles: [
       {
@@ -154,7 +154,7 @@ test('returns empty result when neither .gitpod.yml nor .gitpod.Dockerfile exist
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',

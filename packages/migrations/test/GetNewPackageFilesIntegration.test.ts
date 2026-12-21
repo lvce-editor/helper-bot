@@ -52,7 +52,7 @@ test('produces a workspace update that passes real npm ci offline', async () => 
       repositoryOwner: 'test',
     })
     expect(result.status).toBe('success')
-    expect(result.changedFiles.map(({ path }) => path).toSorted((a, b) => a.localeCompare(b))).toEqual([
+    expect(result.changedFiles.map(({ path }) => path).toSorted((a, b) => a.localeCompare(b))).toStrictEqual([
       'modules/renderer/package.json',
       'package-lock.json',
     ])

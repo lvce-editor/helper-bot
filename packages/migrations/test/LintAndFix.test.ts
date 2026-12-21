@@ -109,7 +109,7 @@ test('installs eslint and runs eslint --fix', async () => {
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: expect.stringMatching(/^feature\/lint-and-fix-\d+$/),
     changedFiles: [
       {
@@ -142,7 +142,7 @@ test('handles missing package.json', async () => {
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',
@@ -226,7 +226,7 @@ test('handles case when no files need fixing', async () => {
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: expect.stringMatching(/^feature\/lint-and-fix-\d+$/),
     changedFiles: [],
     commitMessage: 'chore: lint and fix code',
@@ -299,7 +299,7 @@ test('skips eslint installation when @lvce-editor/eslint-config is already at la
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',
@@ -355,7 +355,7 @@ test('skips eslint installation when @lvce-editor/eslint-config is already at la
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',
@@ -430,7 +430,7 @@ test('skips eslint installation when @lvce-editor/eslint-config is already at la
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: '',
     changedFiles: [],
     commitMessage: '',
@@ -516,7 +516,7 @@ test('runs eslint fix when force option is set even if eslint config is already 
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: expect.stringMatching(/^feature\/lint-and-fix-\d+$/),
     changedFiles: [
       {
@@ -622,7 +622,7 @@ test('upgrades @lvce-editor/eslint-config to latest version when outdated', asyn
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: expect.stringMatching(/^feature\/lint-and-fix-\d+$/),
     changedFiles: expect.arrayContaining([
       {
@@ -775,7 +775,7 @@ test('installs @lvce-editor/eslint-config at latest version when not installed',
     repositoryOwner: 'test',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     branchName: expect.stringMatching(/^feature\/lint-and-fix-\d+$/),
     changedFiles: expect.arrayContaining([
       {

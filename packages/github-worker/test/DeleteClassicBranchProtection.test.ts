@@ -26,7 +26,7 @@ test('deletes classic branch protection successfully', async (): Promise<void> =
     repo: 'test-repo',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     success: true,
   })
   expect(scope.isDone()).toBe(true)
@@ -47,7 +47,7 @@ test('returns error when deletion fails with non-204 status', async (): Promise<
     repo: 'test-repo',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     error: expect.stringContaining('Failed to delete classic branch protection'),
     success: false,
   })
@@ -67,7 +67,7 @@ test('returns error when deletion throws exception', async (): Promise<void> => 
     repo: 'test-repo',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     error: expect.stringContaining('Failed to delete classic branch protection'),
     success: false,
   })
@@ -89,7 +89,7 @@ test('handles 404 error', async (): Promise<void> => {
     repo: 'test-repo',
   })
 
-  expect(result).toEqual({
+  expect(result).toStrictEqual({
     error: expect.stringContaining('Failed to delete classic branch protection'),
     success: false,
   })
