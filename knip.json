@@ -5,7 +5,13 @@
       "project": ["*.js", "scripts/**/*.js"]
     },
     "packages/app": {
-      "entry": ["src/main.ts", "src/updateDependencies.ts", "src/parts/RepositoryConfig/validateWorkflow.ts", "test/**/*.test.ts"],
+      "entry": [
+        "src/main.ts",
+        "src/updateDependencies.ts",
+        "src/protectReleaseTags.ts",
+        "src/parts/RepositoryConfig/validateWorkflow.ts",
+        "test/**/*.test.ts"
+      ],
       "ignoreDependencies": ["@sentry/node"],
       "project": ["src/**/*.ts", "test/**/*.ts"]
     },
