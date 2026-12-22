@@ -1,6 +1,6 @@
 import { test, expect, jest } from '@jest/globals'
 import type { PackageManifest } from '../src/parts/Types/Types.ts'
-import type { ExecFunction } from '../src/parts/Types/Types.ts'
+import type { ExecFunction, MigrationResult } from '../src/parts/Types/Types.ts'
 import { createMockExec } from '../src/parts/CreateMockExec/CreateMockExec.ts'
 import { createMockFs } from '../src/parts/CreateMockFs/CreateMockFs.ts'
 import { lintAndFix } from '../src/parts/LintAndFix/LintAndFix.ts'
@@ -795,4 +795,78 @@ test('installs @lvce-editor/eslint-config at latest version when not installed',
     expect.objectContaining({ cwd: clonedRepoUri }),
   )
   expect(mockFetch).toHaveBeenCalledWith('https://registry.npmjs.org/@lvce-editor/eslint-config/latest')
+})
+
+const workflowPath = '.github/workflows/ci.yml'
+const actionsLockPath = '.github/workflows/actions.lock'
+
+interface LintAndFixWithWorkflowOptions {
+  readonly actionsLockError?: string
+  readonly hasLock: boolean
+}
+
+const runLintAndFixWithWorkflow = async ({
+  actionsLockError,
+  hasLock,
+}: LintAndFixWithWorkflowOptions): Promise<{ readonly commands: readonly string[]; readonly result: MigrationResult }> => {
+  const clonedRepoUri = pathToUri('/test/repo') + '/'
+  const workflowUri = resolveUri(workflowPath, clonedRepoUri)
+  const lockUri = resolveUri(actionsLockPath, clonedRepoUri)
+  const packageJson = { devDependencies: { '@lvce-editor/eslint-config': '^4.3.0', eslint: '^9.39.2' }, name: 'test-package' }
+  const mockFs = createMockFs({
+    files: {
+      [resolveUri('package.json', clonedRepoUri)]: JSON.stringify(packageJson),
+      [workflowUri]: '- uses: actions/checkout@v6\n',
+      ...(hasLock && { [lockUri]: 'actions/checkout@v6\n' }),
+    },
+  })
+  const commands: string[] = []
+  const modified = new Set<string>()
+  const mockExec = createMockExec(async (file, args = []) => {
+    const command = [file, ...args].join(' ')
+    commands.push(command)
+    if (command === 'npx eslint . --fix') {
+      await mockFs.writeFile(workflowUri, '- uses: actions/checkout@v7\n')
+      modified.add(workflowPath)
+    }
+    if (file === 'gh') {
+      if (actionsLockError) {
+        throw new Error(actionsLockError)
+      }
+      await mockFs.writeFile(lockUri, 'actions/checkout@v7\n')
+      modified.add(actionsLockPath)
+    }
+    return { exitCode: 0, stderr: '', stdout: file === 'git' ? Array.from(modified, (path) => ` M ${path}\n`).join('') : '' }
+  })
+  const result = await lintAndFix({
+    clonedRepoUri,
+    exec: mockExec,
+    fetch: createLatestVersionsFetch(),
+    force: true,
+    fs: mockFs,
+    repositoryName: 'repo',
+    repositoryOwner: 'test',
+  })
+  return { commands, result }
+}
+
+test('updates the actions lockfile together with changed action versions', async () => {
+  const { commands, result } = await runLintAndFixWithWorkflow({ hasLock: true })
+  expect(result.changedFiles).toStrictEqual([
+    { content: '- uses: actions/checkout@v7\n', path: workflowPath },
+    { content: 'actions/checkout@v7\n', path: actionsLockPath },
+  ])
+  expect(commands).toContain('gh actions-lock --no-narrow --no-interactive')
+})
+
+test('does not add an actions lockfile to repositories without one', async () => {
+  const { commands, result } = await runLintAndFixWithWorkflow({ hasLock: false })
+  expect(result.changedFiles).toStrictEqual([{ content: '- uses: actions/checkout@v7\n', path: workflowPath }])
+  expect(commands.some((command) => command.startsWith('gh '))).toBe(false)
+})
+
+test('returns an error instead of an outdated actions lockfile', async () => {
+  const { result } = await runLintAndFixWithWorkflow({ actionsLockError: 'network error', hasLock: true })
+  expect(result.status).toBe('error')
+  expect(result.changedFiles).toStrictEqual([])
 })

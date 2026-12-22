@@ -34,6 +34,7 @@ import { removeGitpodSection } from '../RemoveGitpodSection/RemoveGitpodSection.
 import { removeGitpodyml } from '../RemoveGitpodyml/RemoveGitpodyml.ts'
 import { removeNpmTokenFromWorkflow } from '../RemoveNpmTokenFromWorkflow/RemoveNpmTokenFromWorkflow.ts'
 import { runLintInCi } from '../RunLintInCi/RunLintInCi.ts'
+import { updateActionsLock } from '../UpdateActionsLock/UpdateActionsLock.ts'
 import { updateAllDependencies } from '../UpdateAllDependencies/UpdateAllDependencies.ts'
 import { updateBuiltinExtensionsBatch } from '../UpdateBuiltinExtensionsBatch/UpdateBuiltinExtensionsBatch.ts'
 import { updateCiVersions } from '../UpdateCiVersions/UpdateCiVersions.ts'
@@ -84,6 +85,7 @@ export const commandMap = {
   '/migrations2/remove-gitpod-yml': wrapCommand(removeGitpodyml),
   '/migrations2/remove-npm-token': wrapCommand(removeNpmTokenFromWorkflow),
   '/migrations2/run-lint-in-ci': wrapCommand(runLintInCi),
+  '/migrations2/update-actions-lock': wrapCommand(updateActionsLock),
   '/migrations2/update-all-dependencies': wrapCommand(updateAllDependencies),
   '/migrations2/update-builtin-extensions': wrapCommand(updateBuiltinExtensionsBatch),
   '/migrations2/update-ci-versions': wrapCommand(updateCiVersions),
