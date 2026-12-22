@@ -30,12 +30,9 @@ test('organization repositories bypass creation only for org owners and the help
   ])
 })
 
-test('user repositories bypass creation for the repository admin role and the helper bot', () => {
+test('user repositories bypass creation only for the repository admin role', () => {
   const [userCreation] = getDesiredRulesets('user')
-  expect(userCreation.bypass_actors).toEqual([
-    { actor_id: 5, actor_type: 'RepositoryRole', bypass_mode: 'always' },
-    { actor_id: HELPER_BOT_APP_ID, actor_type: 'Integration', bypass_mode: 'always' },
-  ])
+  expect(userCreation.bypass_actors).toEqual([{ actor_id: 5, actor_type: 'RepositoryRole', bypass_mode: 'always' }])
 })
 
 test('update and deletion protection has no bypass actors, so nobody can move or delete a tag', () => {

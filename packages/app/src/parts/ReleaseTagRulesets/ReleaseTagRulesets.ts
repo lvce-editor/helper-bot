@@ -63,12 +63,16 @@ const REF_CONDITIONS: TagRuleset['conditions'] = {
 // Creation is restricted for everyone except the bypass list. Update and deletion have no
 // bypass at all, so no one, including the owner, can move or delete a published tag.
 export const getDesiredRulesets = (ownerKind: OwnerKind): readonly TagRuleset[] => {
-  const creationBypass: readonly BypassActor[] = [
+  // GitHub only accepts an Integration bypass when the App belongs to the ruleset's owner
+  // organization. The helper bot releases org repositories only, so user repositories
+  // list just the owner's Admin role.
+  const creationBypass: readonly BypassActor[] =
     ownerKind === 'organization'
-      ? { actor_id: null, actor_type: 'OrganizationAdmin', bypass_mode: 'always' }
-      : { actor_id: REPOSITORY_ADMIN_ROLE_ID, actor_type: 'RepositoryRole', bypass_mode: 'always' },
-    { actor_id: HELPER_BOT_APP_ID, actor_type: 'Integration', bypass_mode: 'always' },
-  ]
+      ? [
+          { actor_id: null, actor_type: 'OrganizationAdmin', bypass_mode: 'always' },
+          { actor_id: HELPER_BOT_APP_ID, actor_type: 'Integration', bypass_mode: 'always' },
+        ]
+      : [{ actor_id: REPOSITORY_ADMIN_ROLE_ID, actor_type: 'RepositoryRole', bypass_mode: 'always' }]
   return [
     {
       name: CREATION_RULESET_NAME,
