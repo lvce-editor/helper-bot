@@ -6,6 +6,7 @@ import { getChangedFiles } from '../GetChangedFiles/GetChangedFiles.ts'
 import { emptyMigrationResult, getHttpStatusCode } from '../GetHttpStatusCode/GetHttpStatusCode.ts'
 import { getLatestNpmVersion } from '../GetLatestNpmVersion/GetLatestNpmVersion.ts'
 import { npmCi } from '../NpmCi/NpmCi.ts'
+import { actionsLockPath, hasActionsLock, regenerateActionsLock } from '../RegenerateActionsLock/RegenerateActionsLock.ts'
 import { stringifyError } from '../StringifyError/StringifyError.ts'
 import { normalizePath, resolveUri } from '../UriUtils/UriUtils.ts'
 
@@ -125,6 +126,19 @@ export type LintAndFixOptions = BaseMigrationOptions & {
   readonly force?: boolean
 }
 
+const isWorkflowPath = (path: string): boolean => {
+  return /^\.github\/workflows\/[^/]+\.ya?ml$/.test(normalizePath(path))
+}
+
+const getModifiedFiles = async (options: Readonly<LintAndFixOptions>): Promise<ChangedFile[]> => {
+  return getChangedFiles({
+    clonedRepoUri: options.clonedRepoUri,
+    exec: options.exec,
+    filterStatus: (status: string) => status.includes('M'),
+    fs: options.fs,
+  })
+}
+
 export const lintAndFix = async (options: Readonly<LintAndFixOptions>): Promise<MigrationResult> => {
   try {
     const packageJsonPath = resolveUri('package.json', options.clonedRepoUri)
@@ -181,12 +195,16 @@ export const lintAndFix = async (options: Readonly<LintAndFixOptions>): Promise<
     const pullRequestTitle = 'chore: lint and fix code'
 
     // Use Git to detect changed files (only modified files)
-    const changedFiles = await getChangedFiles({
-      clonedRepoUri: options.clonedRepoUri,
-      exec: options.exec,
-      filterStatus: (status: string) => status.includes('M'),
-      fs: options.fs,
-    })
+    let changedFiles = await getModifiedFiles(options)
+
+    // eslint --fix can change action versions. GitHub refuses to start a workflow that doesn't
+    // match the lockfile, so both must be updated in the same commit.
+    if (changedFiles.some((file) => isWorkflowPath(file.path)) && (await hasActionsLock(options))) {
+      // eslint-disable-next-line no-console
+      console.info(`[lint-and-fix]: Workflows changed, regenerating ${actionsLockPath}`)
+      await regenerateActionsLock(options)
+      changedFiles = await getModifiedFiles(options)
+    }
 
     // eslint-disable-next-line no-console
     console.info(`[lint-and-fix]: ${changedFiles.length} files changed.`)
