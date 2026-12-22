@@ -38,6 +38,9 @@ on:
         default: '{}'
         type: string
 
+permissions:
+  contents: read
+
 jobs:
   run-migration:
     runs-on: ubuntu-24.04
